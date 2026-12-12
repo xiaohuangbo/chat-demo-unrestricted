@@ -1,3 +1,5 @@
+import { tavernTW } from '../../i18n/tavernTW.js'
+import { useSettings } from '../../services/settings.js'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { useSiderCollapsed } from '../../app/viewport.js'
@@ -218,6 +220,8 @@ const RolePersonaImportBar = () => {
 const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () => void }) => {
   const t = useTranslate()
   const { books, presets } = useTavern()
+  const locale = useSettings((state) => state.locale)
+  const localize = locale === 'zh-TW' ? tavernTW : (text: string) => text
   const persona = useTavern((state) => state.persona)
   const userName = useTavern((state) => state.userName)
   const [draft, setDraft] = useState<TavernCard>(initial)
@@ -312,7 +316,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
     } catch (e) {
       showToast({
         key: 'tavernAiPolishFailed',
-        params: { reason: e instanceof Error ? e.message : String(e) },
+        params: { reason: localize(e instanceof Error ? e.message : String(e)) },
       })
     } finally {
       setPolishing('')
@@ -443,7 +447,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
             <span className={styles.fieldLabel}>{t('tavernNameStyle')}</span>
             <Select
               value={nameStyle}
-              options={NAME_STYLES.map((item) => ({ value: item.value, label: item.label }))}
+              options={NAME_STYLES.map((item) => ({ value: item.value, label: localize(item.label) }))}
               onChange={(value) => setNameStyle(value)}
               ariaLabel={t('tavernNameStyle')}
             />
@@ -465,7 +469,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                 {QUICK_FIELDS.map((field) => {
                   const checked = quickValues[field.value] !== undefined
                   return (
-                    <label key={field.value} className={styles.quickItem} title={field.hint}>
+                    <label key={field.value} className={styles.quickItem} title={localize(field.hint)}>
                       <Switch
                         checked={checked}
                         onChange={(value) => {
@@ -477,14 +481,14 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                           }
                           setQuickValues(next)
                         }}
-                        label={field.label}
+                        label={localize(field.label)}
                       />
-                      <span>{field.label}</span>
+                      <span>{localize(field.label)}</span>
                       {checked ? (
                         <input
                           className={styles.input}
                           value={quickValues[field.value] ?? ''}
-                          placeholder={field.hint}
+                          placeholder={localize(field.hint)}
                           maxLength={TAVERN_LIMITS.FIELD}
                           onChange={(event) =>
                             setQuickValues({ ...quickValues, [field.value]: event.target.value })
@@ -502,7 +506,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                     value={quickFormat}
                     options={DESCRIPTION_FORMATS.map((item) => ({
                       value: item.value,
-                      label: item.label,
+                      label: localize(item.label),
                     }))}
                     onChange={(value) => setQuickFormat(value)}
                     ariaLabel={t('tavernQuickSetFormat')}
@@ -516,7 +520,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                       showToast({ key: 'tavernQuickSetEmpty' })
                       return
                     }
-                    const generated = buildQuickDescription(draft.name, quickValues, quickFormat)
+                    const generated = buildQuickDescription(draft.name, quickValues, quickFormat, locale)
                     patch({ description: mergeIntoDescription(draft.description, generated) })
                     setQuickOpen(false)
                     showToast({ key: 'tavernQuickSetDone' })
@@ -594,7 +598,6 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
           )
         })}
         <div className={styles.fieldWide}>
-          <span className={styles.fieldLabel}>{t('tavernCardGreetings')}</span>
           <GreetingEditor
             main={draft.firstMes}
             alternates={draft.alternateGreetings}
@@ -689,10 +692,11 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
             <div className={styles.quickPanel}>
               {(() => {
                 const changes = [
-                  ...compareCards(initial, draft),
+                  ...compareCards(initial, draft, localize),
                   ...compareBooks(
                     initial.bookId ? books.find((x) => x.id === initial.bookId) : null,
-                    draft.bookId ? books.find((x) => x.id === draft.bookId) : null
+                    draft.bookId ? books.find((x) => x.id === draft.bookId) : null,
+                    localize
                   ),
                 ]
                 if (!changes.length) {
@@ -706,7 +710,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                     {changes.map((change) => (
                       <div key={change.path} className={styles.listRow}>
                         <span className={styles.listTitle}>
-                          [{change.group}] {change.label} · {change.kind}
+                          [{localize(change.group)}] {change.label} · {locale === 'en-US' ? change.kind : localize({ added: '新增', removed: '删除', changed: '修改', reordered: '顺序调整' }[change.kind])}
                         </span>
                         <span className={styles.entryMeta}>
                           {change.before ?? '—'} → {change.after ?? '—'}
@@ -741,6 +745,7 @@ const CardEditor = ({ card: initial, onClose }: { card: TavernCard; onClose: () 
                 const state = useTavern.getState()
                 setPreviewHtml(
                   renderCardPageHtml(draft, {
+                    locale,
                     userName: state.userName || 'User',
                     persona: state.persona,
                     greetingIndex,
@@ -1162,6 +1167,7 @@ const BookEditor = ({ bookId, onClose }: { bookId: string; onClose: () => void }
   const t = useTranslate()
   const book = useTavern((state) => state.books.find((item) => item.id === bookId))
   const [simText, setSimText] = useState('')
+  const traditional = useSettings((state) => state.locale === 'zh-TW')
   const [simReport, setSimReport] = useState<string | null>(null)
   // issue #18：世界书名称用草稿态输入，onChange 不即时归一（否则尾随空格被吞、清空被回填），
   // 只在失焦时提交给 store 统一 trim + 回退 + 截断。切书时重新同步草稿。
@@ -1308,8 +1314,8 @@ const BookEditor = ({ bookId, onClose }: { bookId: string; onClose: () => void }
                 showToast({ key: 'tavernSimNeedsMessages' })
                 return
               }
-              const results = simulateWorldInfo({ books: [book], messages })
-              setSimReport(formatTurnReport(results, [book]))
+              const results = simulateWorldInfo({ books: [book], messages, traditional })
+              setSimReport(formatTurnReport(results, [book], traditional))
             }}
           >
             {t('tavernSimRun')}

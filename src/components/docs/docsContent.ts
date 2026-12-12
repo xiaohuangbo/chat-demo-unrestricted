@@ -1,3 +1,5 @@
+import { zhTW } from './docsTW.js'
+
 /**
  * 主界面「文档」：按语言提供 wiki 式说明。
  *
@@ -2399,4 +2401,4 @@ const en: DocsDoc = {
   ],
 }
 
-export const docsFor = (locale: string): DocsDoc => (locale === 'en-US' ? en : zh)
+export const docsFor = (locale: string): DocsDoc => (locale === 'en-US' ? en : locale === 'zh-TW' ? zhTW : zh)

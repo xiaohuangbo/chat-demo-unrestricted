@@ -366,6 +366,7 @@ body{background:#0d1017;color:#e7eaf3;line-height:1.7;
 
 /** 整卡页面的可选参数：用户名 / 人设 / 开场白下标（0 = firstMes，n≥1 = alternateGreetings[n-1]） */
 export type CardPageOptions = {
+  locale?: 'zh-CN' | 'zh-TW' | 'en-US'
   userName?: string
   persona?: string
   greetingIndex?: number
@@ -447,6 +448,8 @@ const pickGreeting = (
  * 所有插值一律 escapeHtml。
  */
 export function renderCardPageHtml(card: TavernCard, opts: CardPageOptions = {}): string {
+  const lang = opts.locale === 'zh-TW' || opts.locale === 'en-US' ? opts.locale : 'zh-CN'
+  const ui = (cn: string, tw: string, en: string) => lang === 'zh-TW' ? tw : lang === 'en-US' ? en : cn
   const safeCard = (card ?? {}) as Partial<TavernCard>
   const name = asText(safeCard.name)
   const scope: MacroContext = {
@@ -462,9 +465,9 @@ export function renderCardPageHtml(card: TavernCard, opts: CardPageOptions = {})
     persona: scope.persona,
   })
   const sections = [
-    sectionHtml('描述', asText(safeCard.description), scope),
-    sectionHtml('性格', asText(safeCard.personality), scope),
-    sectionHtml('场景', asText(safeCard.scenario), scope),
+    sectionHtml(ui('描述', '描述', 'Description'), asText(safeCard.description), scope),
+    sectionHtml(ui('性格', '性格', 'Personality'), asText(safeCard.personality), scope),
+    sectionHtml(ui('场景', '場景', 'Scenario'), asText(safeCard.scenario), scope),
   ].join('')
   const tags = tagsHtml(safeCard.tags)
   const counter =
@@ -473,19 +476,19 @@ export function renderCardPageHtml(card: TavernCard, opts: CardPageOptions = {})
       : ''
 
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${escapeHtml(name || '角色卡')} · 预览</title>
+<title>${escapeHtml(name || ui('角色卡', '角色卡', 'Character card'))} · ${ui('预览', '預覽', 'Preview')}</title>
 <style>${CARD_PAGE_CSS}</style>
 </head>
 <body>
 <main class="rc-page">
-<header class="rc-head">${avatarHtml(safeCard)}<div class="rc-idblock"><h1 class="rc-name">${escapeHtml(name || '未命名角色')}</h1>${tags}</div></header>
+<header class="rc-head">${avatarHtml(safeCard)}<div class="rc-idblock"><h1 class="rc-name">${escapeHtml(name || ui('未命名角色', '未命名角色', 'Unnamed character'))}</h1>${tags}</div></header>
 ${sections}
-<section class="rc-sec rc-greeting"><h2 class="rc-label">开场白${counter}</h2>${bubble}</section>
-<footer class="rc-foot">由 chat-demo 酒馆生成</footer>
+<section class="rc-sec rc-greeting"><h2 class="rc-label">${ui('开场白', '開場白', 'Greeting')}${counter}</h2>${bubble}</section>
+<footer class="rc-foot">${ui('由 chat-demo 酒馆生成', '由 chat-demo 酒館產生', 'Created with chat-demo Tavern')}</footer>
 </main>
 </body>
 </html>

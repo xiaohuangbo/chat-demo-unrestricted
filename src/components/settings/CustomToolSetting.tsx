@@ -229,7 +229,7 @@ export const CustomToolSetting = () => {
               <div className={styles.previewLabel}>{t('customToolPreviewHistory')}</div>
               <pre className={styles.pre}>
                 {historyOn
-                  ? historyShape(normalizeCustomInjection(config))
+                  ? historyShape(normalizeCustomInjection(config), t)
                   : t('customToolPreviewOff')}
               </pre>
             </div>
@@ -242,24 +242,25 @@ export const CustomToolSetting = () => {
 
 /** 历史转换后的请求形状：按当前规则生成一段样例，方便对照 */
 const historyShape = (
-  config: ReturnType<typeof normalizeCustomInjection>
+  config: ReturnType<typeof normalizeCustomInjection>,
+  t: ReturnType<typeof useTranslate>
 ): string => {
   const name = config.name || 'emit_answer'
   const param = config.paramName || 'content'
-  const lines = ['user        「第一问」']
+  const lines = [`user        「${t('customPreviewQ1')}」`]
   // 助手规则为 all 时普通回答也还原；marked 只还原带标记的提问
   const assistantOn = config.assistantRule !== 'off'
   const userOn = config.userRule !== 'off'
   if (assistantOn && userOn) {
-    lines.push(`assistant   tool_use ${name} {${param}: "第一答"}`)
-    lines.push(`user        tool_result(toolu_…)${config.userRule === 'marked' ? ' （仅带标记的提问）' : ''} 「第二问」`)
-    lines.push(`assistant   tool_use ${name} {${param}: "第二答"}`)
-    lines.push('user        「本轮提问」')
+    lines.push(`assistant   tool_use ${name} {${param}: "${t('customPreviewA1')}"}`)
+    lines.push(`user        tool_result(toolu_…)${config.userRule === 'marked' ? ` （${t('customPreviewMarked')}）` : ''} 「${t('customPreviewQ2')}」`)
+    lines.push(`assistant   tool_use ${name} {${param}: "${t('customPreviewA2')}"}`)
+    lines.push(`user        「${t('customPreviewQNow')}」`)
   } else {
-    lines.push('assistant   「第一答」')
-    lines.push('user        「第二问」')
-    lines.push('assistant   「第二答」')
-    lines.push('user        「本轮提问」')
+    lines.push(`assistant   「${t('customPreviewA1')}」`)
+    lines.push(`user        「${t('customPreviewQ2')}」`)
+    lines.push(`assistant   「${t('customPreviewA2')}」`)
+    lines.push(`user        「${t('customPreviewQNow')}」`)
   }
   return lines.join('\n')
 }

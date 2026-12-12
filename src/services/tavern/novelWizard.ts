@@ -31,15 +31,21 @@ const clip = (value: string, max: number): string => value.trim().slice(0, max)
 /* ---------------- 时间点 ---------------- */
 
 /** 时间点 = 抽取块的下标（含）；-1 / 越界表示全书结尾 */
-export function timePointLabel(plans: readonly ChunkPlan[], tpIndex: number): string {
+export function timePointLabel(plans: readonly ChunkPlan[], tpIndex: number, locale = 'zh-CN'): string {
   if (!plans.length) {
-    return '全书'
+    return locale === 'zh-TW' ? '全書' : locale === 'en-US' ? 'Whole book' : '全书'
   }
   const index = Math.min(Math.max(Math.round(tpIndex), 0), plans.length - 1)
   if (index >= plans.length - 1) {
-    return '全书结尾'
+    return locale === 'zh-TW' ? '全書結尾' : locale === 'en-US' ? 'End of book' : '全书结尾'
   }
   const plan = plans[index]
+  if (locale === 'zh-TW') {
+    return `截至${plan.label ? `「${plan.label}」` : `第 ${index + 1} 塊`}之後`
+  }
+  if (locale === 'en-US') {
+    return `Through ${plan.label || `chunk ${index + 1}`}`
+  }
   return `截至${plan.label ? `「${plan.label}」` : `第 ${index + 1} 块`}之后`
 }
 

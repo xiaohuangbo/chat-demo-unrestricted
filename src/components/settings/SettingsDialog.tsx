@@ -1,3 +1,4 @@
+import { placeTW } from '../../i18n/placesTW.js'
 import clsx from 'clsx'
 import { useEffect, useRef, useState, useMemo, type ReactNode } from 'react'
 import {
@@ -1118,7 +1119,7 @@ const LocationSetting = () => {
                 className={styles.provinceSelect}
                 value={province?.code ?? ''}
                 placeholder={t('settingsLocationProvince')}
-                options={provinces.map((item) => ({ value: item.code, label: item.name }))}
+                options={provinces.map((item) => ({ value: item.code, label: locale === 'zh-TW' ? placeTW(item.name) : item.name }))}
                 onChange={(value) => {
                   if (value !== province?.code) {
                     setLocation({ region: 'CN', province: value })
@@ -1132,7 +1133,7 @@ const LocationSetting = () => {
                 disabled={!province?.cities.length}
                 placeholder={t('settingsLocationCity')}
                 options={
-                  province?.cities.map((item) => ({ value: item.code, label: item.name })) ?? []
+                  province?.cities.map((item) => ({ value: item.code, label: locale === 'zh-TW' ? placeTW(item.name) : item.name })) ?? []
                 }
                 onChange={(value) => {
                   if (province) {
@@ -1807,7 +1808,7 @@ const ChangelogSetting = () => {
   const groups: { title: TranslationKey; items: TranslationKey[] }[] = [
     {
       title: 'changelogV2760Title',
-      items: ['changelogV2760Locale', 'changelogV2760Fix'],
+      items: ['changelogV2760Locale', 'changelogV2760Controls', 'changelogV2760Fix'],
     },
     {
       title: 'changelogV2759Title',

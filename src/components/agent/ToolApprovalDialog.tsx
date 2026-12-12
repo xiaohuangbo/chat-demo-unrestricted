@@ -1,3 +1,5 @@
+import { useSettings } from '../../services/settings.js'
+import { toolTW } from '../../i18n/toolTW.js'
 import { useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import {
@@ -37,6 +39,7 @@ const ApprovalDialog = ({ request }: { request: ApprovalRequest }) => {
   const t = useTranslate()
   const [remember, setRemember] = useState(false)
   const [busy, setBusy] = useState(false)
+  const traditional = useSettings((state) => state.locale === 'zh-TW')
   const tool = agentToolById(request.toolId)
 
   /** 允许：如果工具需要在用户手势里读取（剪贴板），就在这次点击里同步发起 */
@@ -85,7 +88,7 @@ const ApprovalDialog = ({ request }: { request: ApprovalRequest }) => {
         </div>
       }
     >
-      <p className={styles.lead}>{t('toolApprovalLead', { tool: tool?.label ?? request.label })}</p>
+      <p className={styles.lead}>{t('toolApprovalLead', { tool: tool && traditional ? toolTW(tool.label) : tool?.label ?? request.label })}</p>
       <pre className={styles.input}>{inputPreview(request.input, t('toolApprovalNoParams'))}</pre>
       {tool?.needsGesture ? <p className={styles.hint}>{t('toolApprovalGestureHint')}</p> : null}
     </Modal>

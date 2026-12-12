@@ -64,6 +64,7 @@ export type TurnResult = {
 }
 
 export interface SimOptions {
+  traditional?: boolean
   books: LoreBook[]
   messages: SimMessage[]
   /** 提供时替换关键词里的 {{user}} 宏 */
@@ -210,6 +211,7 @@ const locateMatch = (
  * 计时状态（sticky / cooldown / delay）跨轮传递；rng 注入决定概率掷骰序列。
  */
 export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
+  const tw = opts.traditional
   const messages = Array.isArray(opts.messages) ? opts.messages : []
   if (messages.length === 0) {
     return []
@@ -317,7 +319,7 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
         }
         const st = stateOf(f)
         if (f.entry.enabled === false) {
-          skipTrace(f, 'disabled', '条目未启用，不参与扫描')
+          skipTrace(f, 'disabled', tw ? '條目未啟用，不參與掃描' : '条目未启用，不参与扫描')
           continue
         }
         // delay 状态机：挂起静默 → 到期一次性发候选（首次激活前生效，见文件头说明）
@@ -335,7 +337,13 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
         // cooldown：休眠期不可触发（sticky 存续期内让位，对齐源 isCooldown && !isSticky）
         const stickyActive = st.stickyUntil !== null && t <= st.stickyUntil
         if (st.cooldownUntil !== null && t < st.cooldownUntil && !stickyActive) {
-          skipTrace(f, 'cooldown', `冷却休眠中，距恢复还需 ${st.cooldownUntil - t} 轮`)
+          skipTrace(
+            f,
+            'cooldown',
+            tw
+              ? `冷卻休眠中，距恢復還需 ${st.cooldownUntil - t} 輪`
+              : `冷却休眠中，距恢复还需 ${st.cooldownUntil - t} 轮`
+          )
           continue
         }
         if (f.entry.constant === true) {
@@ -376,7 +384,9 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
             entryId: f.id,
             comment: f.comment,
             reason: 'no-match',
-            detail: `最近 ${depth} 轮扫描窗口内关键词未命中`,
+            detail: tw
+              ? `最近 ${depth} 輪掃描視窗內關鍵字未命中`
+              : `最近 ${depth} 轮扫描窗口内关键词未命中`,
           })
         }
       }
@@ -407,7 +417,9 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
             skipTrace(
               c.flat,
               'group-lost',
-              `组「${g}」本轮已由「${entryLabel(holder.flat.comment, holder.flat.view.keys, holder.flat.id)}」激活`
+              tw
+                ? `組「${g}」本輪已由「${entryLabel(holder.flat.comment, holder.flat.view.keys, holder.flat.id)}」啟用`
+                : `组「${g}」本轮已由「${entryLabel(holder.flat.comment, holder.flat.view.keys, holder.flat.id)}」激活`
             )
           }
           continue
@@ -434,7 +446,9 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
           skipTrace(
             c.flat,
             'group-lost',
-            `组「${g}」竞争落选：「${wLabel}」以权重 ${weightOf(winner.flat.entry)}、优先级 ${winner.flat.order} 胜出`
+            tw
+              ? `組「${g}」競爭落選：「${wLabel}」以權重 ${weightOf(winner.flat.entry)}、優先順序 ${winner.flat.order} 勝出`
+              : `组「${g}」竞争落选：「${wLabel}」以权重 ${weightOf(winner.flat.entry)}、优先级 ${winner.flat.order} 胜出`
           )
         }
       }
@@ -447,14 +461,26 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
       for (const c of ordered) {
         const f = c.flat
         if (overflowBooks.has(f.bookIdx)) {
-          skipTrace(f, 'budget', `超出预算：书「${f.book.name}」本轮预算已耗尽，余下条目不再注入`)
+          skipTrace(
+            f,
+            'budget',
+            tw
+              ? `超出預算：書「${f.book.name}」本輪預算已耗盡，餘下條目不再注入`
+              : `超出预算：书「${f.book.name}」本轮预算已耗尽，余下条目不再注入`
+          )
           continue
         }
         const p = f.entry.probability ?? 100
         if ((c.base === 'keyword' || c.base === 'delay') && p < 100) {
           const roll = rng() * 100
           if (roll > p) {
-            skipTrace(f, 'probability', `概率判定未中：掷出 ${roll.toFixed(1)}，需 ≤ ${p}%`)
+            skipTrace(
+              f,
+              'probability',
+              tw
+                ? `機率判定未中：擲出 ${roll.toFixed(1)}，需 ≤ ${p}%`
+                : `概率判定未中：掷出 ${roll.toFixed(1)}，需 ≤ ${p}%`
+            )
             continue
           }
         }
@@ -465,7 +491,9 @@ export function simulateWorldInfo(opts: SimOptions): TurnResult[] {
           skipTrace(
             f,
             'budget',
-            `超出预算：本条估算 ${c.cost} tok，累计 ${used + c.cost} 超过书「${f.book.name}」预算 ${pool}`
+            tw
+              ? `超出預算：本條估算 ${c.cost} tok，累計 ${used + c.cost} 超過書「${f.book.name}」預算 ${pool}`
+              : `超出预算：本条估算 ${c.cost} tok，累计 ${used + c.cost} 超过书「${f.book.name}」预算 ${pool}`
           )
           continue
         }
@@ -574,12 +602,31 @@ const SKIP_ZH: Record<SkippedTrace['reason'], string> = {
   'no-match': '关键词未命中',
 }
 
+const REASON_TW: Record<ActivationTrace['reason'], string> = {
+  constant: '常駐觸發',
+  keyword: '關鍵字命中',
+  sticky: '黏性持續',
+  delay: '延遲生效',
+  group: '組內勝出',
+}
+
+const SKIP_TW: Record<SkippedTrace['reason'], string> = {
+  probability: '機率落空',
+  cooldown: '冷卻休眠',
+  'group-lost': '組內落敗',
+  budget: '預算超限',
+  disabled: '未啟用',
+  'no-match': '關鍵字未命中',
+}
+
 /** 人读报告：每轮列出注入（comment + 原因中文短语 + 命中位置）与跳过明细，供 UI 直接展示 */
-export function formatTurnReport(results: TurnResult[], books: LoreBook[]): string {
+export function formatTurnReport(results: TurnResult[], books: LoreBook[], tw = false): string {
   const list = Array.isArray(results) ? results : []
-  const head = `世界书触发模拟报告 · 共 ${list.length} 轮`
+  const head = tw
+    ? `世界書觸發模擬報告 · 共 ${list.length} 輪`
+    : `世界书触发模拟报告 · 共 ${list.length} 轮`
   if (list.length === 0) {
-    return `${head}\n（无对话消息，未产生扫描轮）`
+    return tw ? `${head}\n（無對話訊息，未產生掃描輪）` : `${head}\n（无对话消息，未产生扫描轮）`
   }
   const lookup = new Map<string, LoreEntry>()
   for (const book of Array.isArray(books) ? books : []) {
@@ -601,19 +648,30 @@ export function formatTurnReport(results: TurnResult[], books: LoreBook[]): stri
   const sections: string[] = [head]
   for (const r of list) {
     const lines: string[] = [
-      `第 ${r.index + 1} 轮（消息 #${r.index} · 注入 ${r.activated.length} 条 · 约 ${r.injectedTokens} tok）`,
+      tw
+        ? `第 ${r.index + 1} 輪（訊息 #${r.index} · 注入 ${r.activated.length} 條 · 約 ${r.injectedTokens} tok）`
+        : `第 ${r.index + 1} 轮（消息 #${r.index} · 注入 ${r.activated.length} 条 · 约 ${r.injectedTokens} tok）`,
     ]
     if (r.activated.length === 0 && r.skipped.length === 0) {
-      lines.push('  （本轮无激活、无跳过）')
+      lines.push(tw ? '  （本輪未觸發或略過任何條目）' : '  （本轮无激活、无跳过）')
     }
     for (const a of r.activated) {
       const keyNote = a.key ? `「${a.key}」` : ''
-      const where = a.matchedIn === r.index ? '本轮命中' : `命中于第 ${a.matchedIn + 1} 轮`
-      const rec = a.recursive ? ' · 递归带出' : ''
-      lines.push(`  ● [${label(a)}] ${REASON_ZH[a.reason]}${keyNote}（${where}）${rec}`)
+      const where =
+        a.matchedIn === r.index
+          ? tw
+            ? '本輪命中'
+            : '本轮命中'
+          : tw
+            ? `命中於第 ${a.matchedIn + 1} 輪`
+            : `命中于第 ${a.matchedIn + 1} 轮`
+      const rec = a.recursive ? (tw ? ' · 遞迴帶出' : ' · 递归带出') : ''
+      lines.push(
+        `  ● [${label(a)}] ${(tw ? REASON_TW : REASON_ZH)[a.reason]}${keyNote}（${where}）${rec}`
+      )
     }
     for (const s of r.skipped) {
-      lines.push(`  ○ [${label(s)}] ${SKIP_ZH[s.reason]}：${s.detail}`)
+      lines.push(`  ○ [${label(s)}] ${(tw ? SKIP_TW : SKIP_ZH)[s.reason]}：${s.detail}`)
     }
     sections.push(lines.join('\n'))
   }
@@ -622,7 +680,7 @@ export function formatTurnReport(results: TurnResult[], books: LoreBook[]): stri
 
 // ---------- 文本转录解析 ----------
 
-const USER_LINE = /^(?:u|user|用户|我)\s*[:：]\s*(.*)$/i
+const USER_LINE = /^(?:u|user|用户|使用者|用戶|我)\s*[:：]\s*(.*)$/i
 const ASSISTANT_LINE = /^(?:a|assistant|char|character|助手|角色)\s*[:：]\s*(.*)$/i
 
 /**

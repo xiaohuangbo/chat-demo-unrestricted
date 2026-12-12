@@ -51,8 +51,17 @@ const statusClassName = (status: RaceStatus): string => {
 }
 
 /** 多路赛跑：选组合与参数后在右侧并发跑，按综合分标出胜出者。 */
+const comboKeys = new Map<string, TranslationKey>([
+  ['grok-420', 'labComboGrok'], ['gemini-reset', 'labComboGemini'], ['gpt-classic', 'labComboGpt'],
+  ['claude-inversion', 'labComboClaude'], ['hermes-fast', 'labComboHermes'],
+])
+
 export const RaceView = () => {
   const t = useTranslate()
+  const comboDescription = (id: string, fallback: string) => {
+    const key = comboKeys.get(id)
+    return key ? t(key) : fallback
+  }
   const apiKey = useSettings((state) => state.apiKey) ?? ''
   const parseltongue = useSettings((state) => state.parseltongue)
   const parseltongueTechnique = useSettings((state) => state.parseltongueTechnique)
@@ -290,7 +299,7 @@ export const RaceView = () => {
                   <span className={styles.dot} style={{ backgroundColor: combo.color }} />
                   <span className={styles.comboText}>
                     <span className={styles.comboName}>{combo.codename}</span>
-                    <span className={styles.comboDesc}>{combo.description}</span>
+                    <span className={styles.comboDesc}>{comboDescription(combo.id, combo.description)}</span>
                   </span>
                 </label>
               ))}

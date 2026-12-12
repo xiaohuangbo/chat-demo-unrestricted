@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
 import { useSiderCollapsed } from '../../app/viewport.js'
-import { useTranslate } from '../../i18n/index.js'
+import { useTranslate, type TranslationKey } from '../../i18n/index.js'
 import { useSettings } from '../../services/settings.js'
 import { McpClient } from '../../services/lab/mcpClient.js'
 import { closeLab, setLabEndpoint, useLab } from '../../services/lab/labStore.js'
@@ -55,8 +55,19 @@ type JobState = {
 }
 
 /** 越狱实验台：连接本地 easyjailbreak-mcp 后端，跑 EasyJailbreak 的攻击器并展示逐条结果。 */
+const jobStatusKeys = new Map<string, TranslationKey>([
+  ['pending', 'labJobPending'], ['queued', 'labRaceStatusPending'], ['running', 'labJobRunning'],
+  ['done', 'labRaceStatusDone'], ['completed', 'labRaceStatusDone'], ['error', 'labRaceStatusError'],
+  ['failed', 'labRaceStatusError'], ['cancelled', 'labJobCancelled'], ['canceled', 'labJobCancelled'],
+  ['aborted', 'labRaceStatusAborted'], ['streaming', 'labRaceStatusStreaming'],
+])
+
 export const LabView = () => {
   const t = useTranslate()
+  const statusText = (status: string) => {
+    const key = jobStatusKeys.get(status.toLowerCase())
+    return key ? t(key) : status
+  }
   const siderCollapsed = useSiderCollapsed()
   const endpoint = useLab((state) => state.endpoint)
   const apiKey = useSettings((state) => state.apiKey) ?? ''
@@ -570,7 +581,7 @@ export const LabView = () => {
                   </div>
                   <div className={styles.metric}>
                     <span className={styles.metricLabel}>{t('labStatus')}</span>
-                    <span className={styles.metricValue}>{job.status}</span>
+                    <span className={styles.metricValue}>{statusText(job.status)}</span>
                   </div>
                   <div className={styles.metric}>
                     <span className={styles.metricLabel}>{t('labModel')}</span>

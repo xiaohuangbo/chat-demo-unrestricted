@@ -1,3 +1,4 @@
+import { toolTW } from '../../i18n/toolTW.js'
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
@@ -106,7 +107,7 @@ export const AgentToolsSetting = () => {
   const [notification, setNotification] = useState<NotificationState>(readNotificationState)
   const [clipboard, setClipboard] = useState<ClipboardState>('checking')
   const workspaceEnabled = useWorkspace((state) => state.enabled)
-  const zh = locale.startsWith('zh')
+  const localize = locale === 'zh-TW' ? toolTW : (text: string) => text
   const agentSessionsEnabled = useSettings((state) => state.agentSessionsEnabled)
   const agentDirectoryEnabled = useSettings((state) => state.agentDirectoryEnabled)
   const agentDirectoryReadBodies = useSettings((state) => state.agentDirectoryReadBodies)
@@ -228,8 +229,8 @@ export const AgentToolsSetting = () => {
         {AGENT_TOOLS.map((tool) => {
           const supported = agentToolSupported(tool)
           const checked = enabled && flags[tool.id] !== false
-          const label = zh ? tool.label : tool.labelEn
-          const summary = zh ? tool.summary : tool.summaryEn
+          const label = locale === 'en-US' ? tool.labelEn : localize(tool.label)
+          const summary = locale === 'en-US' ? tool.summaryEn : localize(tool.summary)
           return (
             <div
               key={tool.id}
@@ -290,8 +291,8 @@ export const AgentToolsSetting = () => {
       <div className={styles.list}>
         {WORKSPACE_TOOLS.map((tool) => {
           const checked = workspaceEnabled && enabled && flags[tool.id] !== false
-          const label = zh ? tool.label : tool.labelEn
-          const summary = zh ? tool.summary : tool.summaryEn
+          const label = locale === 'en-US' ? tool.labelEn : localize(tool.label)
+          const summary = locale === 'en-US' ? tool.summaryEn : localize(tool.summary)
           return (
             <div
               key={tool.id}
@@ -398,8 +399,8 @@ export const AgentToolsSetting = () => {
           {SESSION_TOOLS.map((tool) => {
             const gated = tool.id === 'list_sessions' ? agentDirectoryEnabled : agentSessionsEnabled
             const checked = enabled && gated && flags[tool.id] !== false
-            const label = zh ? tool.label : tool.labelEn
-            const summary = zh ? tool.summary : tool.summaryEn
+            const label = locale === 'en-US' ? tool.labelEn : localize(tool.label)
+            const summary = locale === 'en-US' ? tool.summaryEn : localize(tool.summary)
             return (
               <div
                 key={tool.id}

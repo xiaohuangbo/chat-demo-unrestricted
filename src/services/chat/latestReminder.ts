@@ -1,3 +1,4 @@
+import { placeTW } from '../../i18n/placesTW.js'
 import { getRegionName, provinces, specialPlaceName, type UserLocation } from '../location.js'
 import type { Locale, ReminderPlatform } from '../settings.js'
 import { formatDate } from '../../utils/format.js'
@@ -102,7 +103,8 @@ const locationName = (location: UserLocation | null, locale: Locale): string => 
   if (location.region === 'CN' && locale.startsWith('zh')) {
     const province = provinces.find((item) => item.code === location.province)
     const city = province?.cities.find((item) => item.code === location.city)
-    return city?.name ?? province?.name ?? getRegionName('CN', locale)
+    const name = city?.name ?? province?.name ?? getRegionName('CN', locale)
+    return locale === 'zh-TW' ? placeTW(name) : name
   }
   return getRegionName(location.region, locale)
 }

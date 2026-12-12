@@ -18,6 +18,7 @@
  * ------------------------------------------------------------------
  */
 
+import { tavernTW } from '../../i18n/tavernTW.js'
 import { TAVERN_LIMITS } from './types.js'
 
 /* ============================================================
@@ -299,7 +300,10 @@ const LIST_FIELDS = new Set<QuickField>(['abilities'])
 const CHAR_MACRO = '{{char}}'
 
 /** 未填栏目的占位提示，如「（待补：外貌）」 */
-function placeholderOf(label: string): string {
+function placeholderOf(label: string, tw: boolean): string {
+  if (tw) {
+    return `（待補：${label}）`
+  }
   return `（待补：${label}）`
 }
 
@@ -334,10 +338,12 @@ function clampField(text: string): string {
 
 /* —— 纯文本：「名字，外貌：……；性格：……。」自然段落拼接 —— */
 
-function renderPlain(head: string, values: QuickValues): string {
-  const parts = QUICK_FIELDS.map((f) => {
+const FIELDS_TW = QUICK_FIELDS.map((field) => ({ ...field, label: tavernTW(field.label) }))
+
+function renderPlain(head: string, values: QuickValues, tw: boolean): string {
+  const parts = (tw ? FIELDS_TW : QUICK_FIELDS).map((f) => {
     const text = filledText(values, f.value)
-    return `${f.label}：${text ? inline(text) : placeholderOf(f.label)}`
+    return `${f.label}：${text ? inline(text) : placeholderOf(f.label, tw)}`
   })
   return `${head}，${parts.join('；')}。`
 }
@@ -357,13 +363,13 @@ function yamlScalar(text: string): string {
   return ok ? text : JSON.stringify(text)
 }
 
-function renderYaml(head: string, values: QuickValues): string {
+function renderYaml(head: string, values: QuickValues, tw: boolean): string {
   const lines: string[] = [`name: ${yamlScalar(head)}`]
-  for (const f of QUICK_FIELDS) {
+  for (const f of tw ? FIELDS_TW : QUICK_FIELDS) {
     const key = YAML_KEYS[f.value]
     const text = filledText(values, f.value)
     if (!text) {
-      lines.push(`${key}: ${yamlScalar(placeholderOf(f.label))}`)
+      lines.push(`${key}: ${yamlScalar(placeholderOf(f.label, tw))}`)
       continue
     }
     if (LIST_FIELDS.has(f.value)) {
@@ -397,11 +403,11 @@ function wppValue(field: QuickField, text: string): string {
   return list.map((v) => `"${v.replace(/"/g, "'")}"`).join(' + ')
 }
 
-function renderWpp(head: string, values: QuickValues): string {
+function renderWpp(head: string, values: QuickValues, tw: boolean): string {
   const lines: string[] = [`[ ${head}`]
-  for (const f of QUICK_FIELDS) {
+  for (const f of tw ? FIELDS_TW : QUICK_FIELDS) {
     const text = filledText(values, f.value)
-    const body = text ? wppValue(f.value, text) : placeholderOf(f.label)
+    const body = text ? wppValue(f.value, text) : placeholderOf(f.label, tw)
     lines.push(`↔ ${f.label} : { ${body} }`)
   }
   lines.push(']')
@@ -419,12 +425,12 @@ function wrapperTag(head: string): string {
   return /^[^\s<>&'"]+$/.test(head) ? head : 'character'
 }
 
-function renderXml(head: string, values: QuickValues): string {
+function renderXml(head: string, values: QuickValues, tw: boolean): string {
   const tag = wrapperTag(head)
   const lines: string[] = [`<${tag}>`, `<名字>${xmlEscape(head)}</名字>`]
-  for (const f of QUICK_FIELDS) {
+  for (const f of tw ? FIELDS_TW : QUICK_FIELDS) {
     const text = filledText(values, f.value)
-    const body = xmlEscape(text || placeholderOf(f.label))
+    const body = xmlEscape(text || placeholderOf(f.label, tw))
     lines.push(`<${f.label}>${body}</${f.label}>`)
   }
   lines.push(`</${tag}>`)
@@ -445,18 +451,19 @@ function renderXml(head: string, values: QuickValues): string {
 export function buildQuickDescription(
   name: string,
   values: QuickValues,
-  format: DescriptionFormat
+  format: DescriptionFormat,
+  locale = 'zh-CN'
 ): string {
   const head = (typeof name === 'string' ? name.trim() : '') || CHAR_MACRO
   const safeValues: QuickValues = values && typeof values === 'object' ? values : {}
   const body =
     format === 'yaml'
-      ? renderYaml(head, safeValues)
+      ? renderYaml(head, safeValues, locale === 'zh-TW')
       : format === 'wpp'
-        ? renderWpp(head, safeValues)
+        ? renderWpp(head, safeValues, locale === 'zh-TW')
         : format === 'xml'
-          ? renderXml(head, safeValues)
-          : renderPlain(head, safeValues)
+          ? renderXml(head, safeValues, locale === 'zh-TW')
+          : renderPlain(head, safeValues, locale === 'zh-TW')
   return clampField(body)
 }
 

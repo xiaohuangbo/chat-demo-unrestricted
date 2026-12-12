@@ -1,3 +1,4 @@
+import { tavernTW } from '../../i18n/tavernTW.js'
 /**
  * 小说转酒馆 · 四步向导（① 选范围 → ② 抽取 → ③ 整理 → ④ 生成）。
  *
@@ -189,6 +190,8 @@ const ModelPicker = ({
 
 export const NovelPane = () => {
   const t = useTranslate()
+  const locale = useSettings((state) => state.locale)
+  const localize = locale === 'zh-TW' ? tavernTW : (text: string) => text
   const globalModel = useSettings((state) => state.model)
   const apiProvider = useSettings((state) => state.apiProvider)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -645,7 +648,7 @@ export const NovelPane = () => {
 
       {error ? (
         <div className={styles.hint} role="alert" style={DANGER_STYLE}>
-          {error}
+          {localize(error)}
         </div>
       ) : null}
 
@@ -726,10 +729,9 @@ export const NovelPane = () => {
                 ) : (
                   <span className={styles.entryMeta}>
                     {t('tavernNovelSingleChunk')}
-                    只有一块，无需选择时间点
                   </span>
                 )}
-                <span className={styles.entryMeta}>{timePointLabel(plans, tp)}</span>
+                <span className={styles.entryMeta}>{timePointLabel(plans, tp, locale)}</span>
               </div>
               <div className={styles.toolbar}>
                 <span className={styles.hint}>
@@ -749,9 +751,7 @@ export const NovelPane = () => {
                 </Button>
               </div>
             </>
-          ) : (
-            <div className={styles.empty}>{t('tavernNovelPick')}</div>
-          )}
+          ) : null}
         </div>
       ) : null}
 
@@ -789,15 +789,13 @@ export const NovelPane = () => {
                 disabled={!plans.length}
                 onClick={() => void runExtraction()}
               >
-                {t('tavernNovelReExtract')}
-                {results.length ? '重新抽取' : t('tavernNovelExtract')}
+                {results.length ? t('tavernNovelReExtract') : t('tavernNovelExtract')}
               </Button>
             )}
           </div>
           {plans.length ? (
             <div className={styles.list}>
-              {t('tavernNovelChunkPlan')}
-              <div className={styles.fieldLabel}>分块计划</div>
+              <div className={styles.fieldLabel}>{t('tavernNovelChunkPlan')}</div>
               {plans.map((plan, index) => {
                 const result = results.find((item) => item.order === index)
                 const running = busy && progress?.phase === 'extract' && progress.done === index
@@ -807,18 +805,16 @@ export const NovelPane = () => {
                   <div key={plan.label + index} className={styles.listRow}>
                     <span className={styles.listTitle}>{plan.label}</span>
                     <span className={styles.entryMeta}>
-                      {`${plan.chars.toLocaleString()} 字 · ~${plan.estTokens.toLocaleString()} tok`}
+                      {t('tavernNovelChunkChars', { chars: plan.chars.toLocaleString(locale), tok: plan.estTokens.toLocaleString(locale) })}
                     </span>
-                    {t('tavernNovelChunkChars', { chars: plan.chars, tok: Math.round(plan.chars * 0.75) })}
                     {failedRow ? (
                       <span className={styles.entryMeta} role="alert" style={DANGER_STYLE}>
                         {t('tavernNovelChunkFailed', { n: index + 1 })}
-                        {failedRow ? `：${failedRow}` : ''}
+                        {failedRow ? `：${localize(failedRow)}` : ''}
                       </span>
                     ) : result ? (
-                      <span className={styles.entryMeta}>
-                        ✓ {summaryLine ? summaryLine.slice(0, 60) : '（无概要）'}
-                        {t('tavernNovelChunkDone')} {result.extraction.summary || t('tavernNovelNoSummary')}
+                      <span className={styles.entryMeta} title={result.extraction.summary}>
+                        {t('tavernNovelChunkDone')} {summaryLine.slice(0, 60) || t('tavernNovelNoSummary')}
                       </span>
                     ) : running ? (
                       <span className={styles.hint}>
@@ -857,7 +853,7 @@ export const NovelPane = () => {
       {step === 3 ? (
         <div className={styles.form}>
           <div className={styles.fieldLabel}>
-            {t('tavernNovelRoster')} · {t('tavernNovelTimePoint')}：{timePointLabel(plans, tp)}
+            {t('tavernNovelRoster')} · {t('tavernNovelTimePoint')}：{timePointLabel(plans, tp, locale)}
           </div>
           <div className={styles.tabs} role="tablist">
             {(['all', 'character', 'place', 'organization', 'term'] as KindFilter[]).map((kind) => (
@@ -1053,11 +1049,9 @@ export const NovelPane = () => {
                     <div key={`${item.name}-${index}`} className={styles.listRow}>
                       <span className={styles.listTitle}>{item.name}</span>
                       <span className={styles.chipBadge}>
-                        {item.mode === 'world' ? '世界卡' : t('tavernTabCards')}
-                        {t('tavernNovelWorldBadge')}
+                        {item.mode === 'world' ? t('tavernNovelWorldBadge') : t('tavernTabCards')}
                       </span>
-                      <span className={styles.entryMeta}>世界书条目 {item.entries} 条</span>
-                      {t('tavernNovelEntriesCount', { count: item.entries })}
+                      <span className={styles.entryMeta}>{t('tavernNovelEntriesCount', { count: item.entries })}</span>
                     </div>
                   ))}
                 </div>
@@ -1081,9 +1075,8 @@ export const NovelPane = () => {
                   disabled={busy}
                   onClick={() => setOutcome(null)}
                 >
-                  返回调整
+                  {t('tavernNovelBackToForm')}
                 </Button>{' '}
-                {t('tavernNovelBackToForm')}
               </div>
             </>
           ) : (
@@ -1113,7 +1106,6 @@ export const NovelPane = () => {
               {mode === 'character' ? (
                 <div className={styles.labeledField}>
                   <span className={styles.fieldLabel}>{t('tavernNovelProtagonist')}</span>
-                  {t('tavernNovelNoCandidate')}
                   <Select
                     value={protagonist?.id ?? ''}
                     options={candidates.map((item) => ({
@@ -1122,7 +1114,7 @@ export const NovelPane = () => {
                         count: visibleAppearances(item, visibleResults),
                       })}`,
                     }))}
-                    placeholder={candidates.length ? '' : '当前时间点之前还没有出场人物'}
+                    placeholder={candidates.length ? '' : t('tavernNovelNoCandidate')}
                     ariaLabel={t('tavernNovelProtagonist')}
                     disabled={busy || !candidates.length}
                     onChange={setProtagonistId}
@@ -1170,7 +1162,7 @@ export const NovelPane = () => {
                   value={styleTemplate.value}
                   options={STYLE_TEMPLATES.map((item) => ({
                     value: item.value,
-                    label: item.label,
+                    label: localize(item.label),
                   }))}
                   ariaLabel={t('tavernNovelStyleLabel')}
                   disabled={busy}

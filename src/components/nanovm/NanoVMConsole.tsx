@@ -1,3 +1,5 @@
+import { useSettings } from '../../services/settings.js'
+import { toolTW } from '../../i18n/toolTW.js'
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
@@ -277,6 +279,7 @@ const ToolchainCard = ({
   const percent = Math.round(Math.min(1, Math.max(0, state.progress ?? 0)) * 100)
   // sizeMB 为 0 的是内置运行时：按钮语义从「安装 / 卸载」换成「启用 / 停用」
   const builtin = state.sizeMB === 0
+  const traditional = useSettings((state) => state.locale === 'zh-TW')
   const hint = toolchainHint(state.id)
   // 非安全上下文或老浏览器可能没有剪贴板 API：这时只展示命令，不做成可点
   const canCopy =
@@ -350,7 +353,7 @@ const ToolchainCard = ({
           />
         </span>
       </div>
-      <div className={styles.hint}>{state.summary}</div>
+      <div className={styles.hint}>{traditional ? toolTW(state.summary) : state.summary}</div>
       <div className={styles.toolchainState}>
         {state.installed
           ? t('nanovmInstalledVersion', { version: state.version || '—' })

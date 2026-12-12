@@ -49,7 +49,7 @@
 | 🗂️ **Data freedom** | OPFS workspace, one-click full snapshot (settings + tavern + memories + chats + files), burn-after-read |
 | 📊 **Transparent ledger** | Usage stats, context breakdown, per-model billing, every request inspectable |
 
-> Full behaviour, boundaries and implementation per feature: [docs/en/](docs/en/) and the in-app bilingual Docs page.
+> Full behaviour, boundaries and implementation per feature: [docs/en/](docs/en/) and the in-app Docs page in Simplified Chinese, Traditional Chinese and English.
 
 ## MCP: let Gemini and Grok use your browser
 
@@ -91,15 +91,15 @@ KS_PASS=<keystore-pass> ./构建APK.sh   # signed Android APK
 ```
 
 Or just use the [live demo](https://chat-unrestricted.fur0.com/): paste a DeepSeek API key and go.
-Prebuilt APK: `deepseek-unrestricted-2.7.60.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (115.5 MiB, versionCode 330, SHA-256 `b313ba754d04c52d62568962a0b52c720eae71de096f49655f21e1604ad45b7c`; see [android/README.md](android/README.md)).
+Prebuilt APK: `deepseek-unrestricted-2.7.60.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (115.6 MiB, versionCode 330, SHA-256 `2fc98d51a6f0c9ddeb95474283f8a6ea9fab62ef1d10d6e4e106ae6b2e2b32d3`; see [android/README.md](android/README.md)).
 
 ## Docs
 
-[What is this](docs/en/01-what-is-this.md) · [Original limits](docs/en/02-original-limits.md) · [Full changelog 3.1–3.115](docs/en/03-changes.md) · [Behaviour matrix](docs/en/04-behaviour.md) · [Settings reference](docs/en/05-settings.md) · [Request anatomy](docs/en/06-request.md) · [Implementation index](docs/en/07-implementation.md) · [Privacy & network](docs/en/08-privacy.md) · [Build](docs/en/09-build.md) · [Known limits](docs/en/10-known-limits.md) · [License](docs/en/11-license.md). The in-app Docs page mirrors all of it bilingually.
+[What is this](docs/en/01-what-is-this.md) · [Original limits](docs/en/02-original-limits.md) · [Full changelog 3.1–3.115](docs/en/03-changes.md) · [Behaviour matrix](docs/en/04-behaviour.md) · [Settings reference](docs/en/05-settings.md) · [Request anatomy](docs/en/06-request.md) · [Implementation index](docs/en/07-implementation.md) · [Privacy & network](docs/en/08-privacy.md) · [Build](docs/en/09-build.md) · [Known limits](docs/en/10-known-limits.md) · [License](docs/en/11-license.md). The in-app Docs page supports all three interface languages.
 
 ## Recent releases
 
-- **2.7.60** Traditional Chinese and data fixes — [§3.115](docs/en/03-changes.md#3115-traditional-chinese-and-data-fixes-2760)
+- **2.7.60** Traditional Chinese · Tavern and Lab controls · in-app docs · data fixes — [§3.115](docs/en/03-changes.md#3115-traditional-chinese-and-data-fixes-2760)
 - **2.7.59** share file names · formula overflow fix · collapse thinking · cross-chat memory · long-text→.txt · storage audit — [§3.114](docs/en/03-changes.md#3114-share-file-names-collapse-thinking-cross-chat-memory-long-text-to-txt-formula-overflow-and-storage-audit-2759)
 - **2.7.58** snapshots keep archived/pinned (issue #21 follow-up) · mobile crop fixed + 8-way handles · shares can include sent images — [§3.113](docs/en/03-changes.md#3113-snapshots-keep-archivedpinned-mobile-crop-8-way-handles-shares-can-include-images-2758)
 - **2.7.57** snapshots carry compressed summaries (issue #21) · fullscreen image viewer (crop/rotate/send) · DeepChat-style append-merge import — [§3.112](docs/en/03-changes.md#3112-snapshots-carry-compressed-summaries-image-viewer-and-deepchat-append-merge-import-2757)

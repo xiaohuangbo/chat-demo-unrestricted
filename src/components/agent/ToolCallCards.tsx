@@ -1,3 +1,5 @@
+import { useSettings } from '../../services/settings.js'
+import { toolTW } from '../../i18n/toolTW.js'
 import clsx from 'clsx'
 import { useState } from 'react'
 import { useTranslate, type TranslationKey } from '../../i18n/index.js'
@@ -100,6 +102,7 @@ const ArtifactCard = ({ artifact }: { artifact: ToolArtifact }) => {
 const ToolCallCard = ({ call }: { call: ChatToolCall }) => {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
+  const traditional = useSettings((state) => state.locale === 'zh-TW')
   const duration = toolDuration(call)
   const failed = call.status === 'error' || call.status === 'rejected'
   return (
@@ -113,7 +116,7 @@ const ToolCallCard = ({ call }: { call: ChatToolCall }) => {
         <span className={styles.statusIcon} aria-hidden>
           {failed ? <IconWarningOutline16 /> : <IconCheckOutline16 />}
         </span>
-        <span className={styles.label}>{call.label}</span>
+        <span className={styles.label}>{traditional ? toolTW(call.label) : call.label}</span>
         <span className={styles.summary}>{summarizeToolInput(call)}</span>
         <span className={styles.meta}>
           {duration ? <span className={styles.duration}>{duration}</span> : null}

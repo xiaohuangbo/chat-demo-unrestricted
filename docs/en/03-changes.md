@@ -2149,8 +2149,9 @@ A full-project audit was run and the findings fixed, all without changing existi
 
 ## 3.115 Traditional Chinese and data fixes (2.7.60)
 
-- **Language**: choose 繁體中文 in Settings → General → Language. With no saved choice, zh-TW, zh-HK, zh-MO and zh-Hant browsers default to Traditional Chinese. Startup, recovery, UI strings, region labels and reminders support the new locale. Long-form in-app documentation still uses Simplified Chinese for both Chinese locales.
+- **Language**: choose 繁體中文 in Settings → General → Language. With no saved choice, zh-TW, zh-HK, zh-MO and zh-Hant browsers default to Traditional Chinese. Startup, recovery, UI strings, region labels and reminders support the new locale. All 30 in-app documentation sections now have Traditional Chinese text.
+- **Additional controls**: Tavern quick setup, previews and diffs, lore simulation, novel wizard, Lab statuses and combo descriptions, tool cards and region pickers. Fixed duplicate wizard labels, incorrect world-card badges and a persistent empty-state hint. User content, third-party output and protocol identifiers remain unchanged.
 - **Storage audit**: settings and repair share a registry of JSON keys. Plain-text prompts starting with `[role]` and unregistered settings are not removed by JSON repair.
 - **Sharing**: with image and filename sharing enabled, document-only turns retain filenames even without text or images. Document contents stay private.
 
-Android: `deepseek-unrestricted-2.7.60.apk` · versionCode 330 · 115.5 MiB · SHA-256 `b313ba754d04c52d62568962a0b52c720eae71de096f49655f21e1604ad45b7c`
+Android: `deepseek-unrestricted-2.7.60.apk` · versionCode 330 · 115.6 MiB · SHA-256 `2fc98d51a6f0c9ddeb95474283f8a6ea9fab62ef1d10d6e4e106ae6b2e2b32d3`

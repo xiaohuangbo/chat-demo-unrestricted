@@ -276,7 +276,10 @@ function sameBag(a: readonly string[], b: readonly string[]): boolean {
 }
 
 /** 比较两张卡（a = 原件 / 快照，b = 当前卡）；输出顺序固定，可直接渲染 */
-export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
+type Localize = (label: string) => string
+const identity: Localize = (label) => label
+
+export function compareCards(a: TavernCard, b: TavernCard, ui: Localize = identity): CardChange[] {
   const changes: CardChange[] = []
 
   const push = (
@@ -287,7 +290,7 @@ export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
     before?: string,
     after?: string
   ): void => {
-    const change: CardChange = { path, label, group: describeField(metaKey).group, kind }
+    const change: CardChange = { path, label: ui(label), group: describeField(metaKey).group, kind }
     if (before !== undefined) {
       change.before = before
     }
@@ -366,7 +369,7 @@ export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
             'changed',
             path,
             'alternateGreetings',
-            `备选开场白 ${i + 1}`,
+            `${ui('备选开场白')} ${i + 1}`,
             preview(gaList[i]),
             preview(gbList[i])
           )
@@ -377,7 +380,7 @@ export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
           'removed',
           `alternateGreetings[${i}]`,
           'alternateGreetings',
-          `备选开场白 ${i + 1}`,
+          `${ui('备选开场白')} ${i + 1}`,
           preview(gaList[i])
         )
       }
@@ -386,7 +389,7 @@ export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
           'added',
           `alternateGreetings[${i}]`,
           'alternateGreetings',
-          `备选开场白 ${i + 1}`,
+          `${ui('备选开场白')} ${i + 1}`,
           undefined,
           preview(gbList[i])
         )
@@ -398,7 +401,7 @@ export function compareCards(a: TavernCard, b: TavernCard): CardChange[] {
 }
 
 /** 条目展示名：备注名 → 关键词 → 序号（对齐源里的 itemName / entryTitle 优先级） */
-function entryTitle(entry: LoreEntry, index: number): string {
+function entryTitle(entry: LoreEntry, index: number, ui: Localize): string {
   const comment = entry.comment.trim()
   if (comment !== '') {
     return comment
@@ -407,19 +410,19 @@ function entryTitle(entry: LoreEntry, index: number): string {
   if (keys !== '') {
     return keys
   }
-  return `条目 ${index + 1}`
+  return `${ui('条目')} ${index + 1}`
 }
 
 /** 条目摘要：新增 / 删除时给出「这条是什么」 */
-function entryDigest(entry: LoreEntry): string {
+function entryDigest(entry: LoreEntry, ui: Localize): string {
   const parts: string[] = []
   if (entry.comment.trim() !== '') {
-    parts.push(`备注名：${entry.comment}`)
+    parts.push(`${ui('备注名')}：${entry.comment}`)
   }
   if (entry.keys.length > 0) {
-    parts.push(`关键词：${entry.keys.join(LIST_JOIN)}`)
+    parts.push(`${ui('关键词')}：${entry.keys.join(LIST_JOIN)}`)
   }
-  parts.push(`内容：${entry.content}`)
+  parts.push(`${ui('内容')}：${entry.content}`)
   return preview(parts.join(PART_JOIN))
 }
 
@@ -457,7 +460,8 @@ function diffEntry(
   changes: CardChange[],
   entryA: LoreEntry,
   entryB: LoreEntry,
-  index: number
+  index: number,
+  ui: Localize
 ): void {
   const changedFields: EntryField[] = []
   for (const key of ENTRY_FIELDS) {
@@ -468,17 +472,17 @@ function diffEntry(
   if (changedFields.length === 0) {
     return
   }
-  const fieldLabels = changedFields.map((key) => describeField(key).label).join(LIST_JOIN)
+  const fieldLabels = changedFields.map((key) => ui(describeField(key).label)).join(LIST_JOIN)
   // 只有一个子字段变化时标签已在 label 里，预览不再重复前缀（避免「内容：「内容：…」」叠词）
   const part = (entry: LoreEntry, key: EntryField): string => {
     const value = preview(entryFieldText(entry, key))
-    return changedFields.length > 1 ? `${describeField(key).label}：${value}` : value
+    return changedFields.length > 1 ? `${ui(describeField(key).label)}：${value}` : value
   }
   const before = changedFields.map((key) => part(entryA, key)).join(PART_JOIN)
   const after = changedFields.map((key) => part(entryB, key)).join(PART_JOIN)
   changes.push({
     path: bookPath(entryA, index),
-    label: `世界书 · ${entryTitle(entryB, index)} · ${fieldLabels}`,
+    label: `${ui('世界书')} · ${entryTitle(entryB, index, ui)} · ${fieldLabels}`,
     group: '世界书',
     kind: 'changed',
     before,
@@ -487,7 +491,7 @@ function diffEntry(
 }
 
 /** 书级设置变化（name / scanDepth / budgetTokens / recursive） */
-function diffBookSettings(changes: CardChange[], a: LoreBook, b: LoreBook): void {
+function diffBookSettings(changes: CardChange[], a: LoreBook, b: LoreBook, ui: Localize): void {
   const keys = ['name', 'scanDepth', 'budgetTokens', 'recursive'] as const
   for (const key of keys) {
     const before = a[key]
@@ -496,7 +500,7 @@ function diffBookSettings(changes: CardChange[], a: LoreBook, b: LoreBook): void
       const label = BOOK_SETTING_LABELS[key] ?? key
       changes.push({
         path: `book.${key}`,
-        label: `世界书设置 · ${label}`,
+        label: `${ui('世界书设置')} · ${ui(label)}`,
         group: '世界书',
         kind: 'changed',
         before: preview(before),
@@ -512,7 +516,8 @@ function diffBookSettings(changes: CardChange[], a: LoreBook, b: LoreBook): void
  */
 export function compareBooks(
   a: LoreBook | null | undefined,
-  b: LoreBook | null | undefined
+  b: LoreBook | null | undefined,
+  ui: Localize = identity
 ): CardChange[] {
   const changes: CardChange[] = []
   const hasA = a !== null && a !== undefined
@@ -524,20 +529,20 @@ export function compareBooks(
   if (!hasA && b !== null && b !== undefined) {
     changes.push({
       path: 'book',
-      label: `世界书 · ${b.name.trim() === '' ? '未命名世界书' : b.name.trim()}`,
+      label: `${ui('世界书')} · ${b.name.trim() === '' ? ui('未命名世界书') : b.name.trim()}`,
       group: '世界书',
       kind: 'added',
-      after: preview(`整本新增（${b.entries.length} 条）`),
+      after: preview(`整本新增（${b.entries.length} ${ui('条')}）`),
     })
     return changes
   }
   if (hasA && (b === null || b === undefined) && a !== null && a !== undefined) {
     changes.push({
       path: 'book',
-      label: `世界书 · ${a.name.trim() === '' ? '未命名世界书' : a.name.trim()}`,
+      label: `${ui('世界书')} · ${a.name.trim() === '' ? ui('未命名世界书') : a.name.trim()}`,
       group: '世界书',
       kind: 'removed',
-      before: preview(`整本删除（${a.entries.length} 条）`),
+      before: preview(`${ui('整本删除')}（${a.entries.length} ${ui('条')}）`),
     })
     return changes
   }
@@ -545,7 +550,7 @@ export function compareBooks(
     return changes
   }
 
-  diffBookSettings(changes, a, b)
+  diffBookSettings(changes, a, b, ui)
 
   const mapA = indexById(a.entries)
   const mapB = indexById(b.entries)
@@ -556,26 +561,26 @@ export function compareBooks(
     // id 不唯一 / 缺失：退化为按下标配对（对齐源的 fallback 分支）
     const common = Math.min(a.entries.length, b.entries.length)
     for (let i = 0; i < common; i++) {
-      diffEntry(changes, a.entries[i], b.entries[i], i)
+      diffEntry(changes, a.entries[i], b.entries[i], i, ui)
     }
     for (let i = common; i < a.entries.length; i++) {
       const entry = a.entries[i]
       removed.push({
         path: bookPath(entry, i),
-        label: `世界书 · ${entryTitle(entry, i)}`,
+        label: `${ui('世界书')} · ${entryTitle(entry, i, ui)}`,
         group: '世界书',
         kind: 'removed',
-        before: entryDigest(entry),
+        before: entryDigest(entry, ui),
       })
     }
     for (let i = common; i < b.entries.length; i++) {
       const entry = b.entries[i]
       added.push({
         path: bookPath(entry, i),
-        label: `世界书 · ${entryTitle(entry, i)}`,
+        label: `${ui('世界书')} · ${entryTitle(entry, i, ui)}`,
         group: '世界书',
         kind: 'added',
-        after: entryDigest(entry),
+        after: entryDigest(entry, ui),
       })
     }
     return changes.concat(removed, added)
@@ -587,13 +592,13 @@ export function compareBooks(
     if (j === undefined) {
       removed.push({
         path: bookPath(entryA, i),
-        label: `世界书 · ${entryTitle(entryA, i)}`,
+        label: `${ui('世界书')} · ${entryTitle(entryA, i, ui)}`,
         group: '世界书',
         kind: 'removed',
-        before: entryDigest(entryA),
+        before: entryDigest(entryA, ui),
       })
     } else {
-      diffEntry(changes, entryA, b.entries[j], i)
+      diffEntry(changes, entryA, b.entries[j], i, ui)
     }
   }
   for (let j = 0; j < b.entries.length; j++) {
@@ -601,10 +606,10 @@ export function compareBooks(
     if (!mapA.has(entryB.id)) {
       added.push({
         path: bookPath(entryB, j),
-        label: `世界书 · ${entryTitle(entryB, j)}`,
+        label: `${ui('世界书')} · ${entryTitle(entryB, j, ui)}`,
         group: '世界书',
         kind: 'added',
-        after: entryDigest(entryB),
+        after: entryDigest(entryB, ui),
       })
     }
   }

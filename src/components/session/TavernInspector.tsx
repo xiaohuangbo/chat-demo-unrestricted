@@ -1,3 +1,4 @@
+import { tavernTW } from '../../i18n/tavernTW.js'
 import { useMemo } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { getRole } from '../../services/companion.js'
@@ -32,6 +33,7 @@ export const TavernInspector = ({ session }: { session: Session }) => {
   const templates = useTavern((state) => state.templates)
   const personas = useTavern((state) => state.personas)
   const regexScripts = useTavern((state) => state.regexScripts)
+  const tw = useSettings((state) => state.locale === 'zh-TW')
   const model = useSettings((state) => state.model)
   const globalPersona = useTavern((state) => state.persona)
   const userName = useTavern((state) => state.userName)
@@ -77,7 +79,7 @@ export const TavernInspector = ({ session }: { session: Session }) => {
     const persona = personaSource(meta, personas, (id) => {
       const role = getRole(id)
       return role ? { name: role.name, prompt: role.prompt } : undefined
-    })
+    }, tw ? tavernTW : undefined)
     const presetId = meta.presetId || defaultPresetId
     const preset = presetId ? presets.find((item) => item.id === presetId) : undefined
     const templateId = meta.templateId
@@ -105,7 +107,7 @@ export const TavernInspector = ({ session }: { session: Session }) => {
       systemTokens: plan ? estimateTokens(plan.system) : 0,
       historyTokens: plan ? estimateTokens(lines.join('\n')) : 0,
     }
-  }, [session, meta, cards, books, presets, templates, personas, regexScripts, model, userName, defaultPresetId])
+  }, [session, meta, cards, books, presets, templates, personas, regexScripts, model, userName, defaultPresetId, tw])
 
   if (!meta) {
     return <div className={styles.empty}>{t('devToolsTavernNotTavern')}</div>
@@ -156,7 +158,7 @@ export const TavernInspector = ({ session }: { session: Session }) => {
       <div className={styles.group}>
         <div className={styles.groupTitle}>{t('devToolsTavernPersona')}</div>
         <p>
-          <span className={styles.badge}>{report.persona.kind}</span> {report.persona.label}
+          <span className={styles.badge}>{tw ? { inline: '會話', role: '角色', tavern: '酒館', global: '全域', none: '無' }[report.persona.kind] : report.persona.kind}</span> {report.persona.label}
         </p>
         {report.persona.kind === 'global' ? (
           <p className={styles.note}>

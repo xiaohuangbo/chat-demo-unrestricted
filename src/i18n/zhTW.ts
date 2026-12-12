@@ -6,22 +6,22 @@ export const zhTW: Record<keyof typeof zh, string> = {
   apiProviderLabel: 'API',
   apiProviderOfficial: 'DeepSeek 官方',
   apiKeyLabelOther: 'API Key',
-  apiProtocolType: '型別',
-  apiProtocolSelect: '選擇介面型別',
+  apiProtocolType: '類型',
+  apiProtocolSelect: '選擇介面類型',
   apiProtocolDescription: '選擇該提供商使用的線上協議；協議決定請求格式與路徑。',
   apiProtocolChat: 'OpenAI 相容（Chat Completions）',
   apiProtocolResponses: 'OpenAI 相容（Responses）',
   apiProtocolAnthropic: 'Anthropic 相容（Messages）',
   apiProtocolGemini: 'Google Gemini（Generative AI）',
   apiPresetsLabel: '一鍵預設',
-  apiPresetsHint: '點選常用提供商自動填好協議與介面地址；也可繼續手動改型別/地址。Gemini 走 Generative Language API，金鑰在 https://aistudio.google.com 獲取。',
+  apiPresetsHint: '點選常用提供商自動填好協議與介面地址；也可繼續手動改類型/地址。Gemini 走 Generative Language API，金鑰在 https://aistudio.google.com 獲取。',
   apiPresetGemini: 'Gemini',
   apiPresetOpenai: 'OpenAI',
   apiPresetAnthropic: 'Anthropic',
   apiPresetOpenrouter: 'OpenRouter',
   apiEndpoint: '請輸入 API 介面',
   apiEndpointHint:
-    '填寫帶版本的基礎地址（例如 /v1 或 Gemini 的 /v1beta）。需支援瀏覽器跨域請求。切換型別或地址會清除該提供商的金鑰和模型。金鑰直接儲存，不強制驗證模型清單。',
+    '填寫帶版本的基礎地址（例如 /v1 或 Gemini 的 /v1beta）。需支援瀏覽器跨域請求。切換類型或地址會清除該提供商的金鑰和模型。金鑰直接儲存，不強制驗證模型清單。',
   apiCustomNetworkFailed:
     '無法連線自訂 API。可能原因包括瀏覽器跨域（CORS）限制、網路問題、證書錯誤，或 HTTPS 頁面阻止 HTTP 請求（混合內容）。請檢查介面地址和網路。如果提供商不支援瀏覽器跨域請求，需要使用您自己控制的轉發服務。',
   apiCustomModelsTimeout: '獲取自訂 API 模型清單超時。請檢查介面地址和網路後重試。',
@@ -329,7 +329,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   toolOpenFailTooltip: '瀏覽失敗',
   toolOpenViewAll: '檢視全部',
   toolFindFail: '查詢失敗',
-  toolFindIntro: '查詢關鍵詞',
+  toolFindIntro: '查詢關鍵字',
   toolFindFailTooltip: '未查詢到相關內容',
   readingLink: '正在閱讀',
   commonNetworkErrorToast: '網路異常，請檢查你的網路狀況',
@@ -897,7 +897,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   memoryBankSection: '網狀記憶庫',
   memoryBankEnabledLabel: '啟用網狀記憶檢索',
   memoryBankEnabledDesc:
-    '按關鍵詞 / 標籤 / 向量 / 關聯邊檢索，結果注入 system；與長期記憶配合使用。',
+    '按關鍵字 / 標籤 / 向量 / 關聯邊檢索，結果注入 system；與長期記憶配合使用。',
   memoryBankTagExpansionLabel: '標籤關聯與圖擴充套件',
   memoryBankTagExpansionDesc:
     '開啟後共享標籤的記憶節點自動連邊（每個節點最多 3 條），檢索命中一個節點時按標籤把相關記憶一起擴散進來；關閉時只走向量自動連的邊。',
@@ -924,7 +924,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   memoryBankDimensionLabel: '向量維度',
   memoryBankDimensionDesc: '本地雜湊向量；維度越高越細，計算也越慢。',
   memoryBankWeightsLabel: '檢索權重',
-  memoryBankKeywordWeight: '關鍵詞',
+  memoryBankKeywordWeight: '關鍵字',
   memoryBankTagWeight: '標籤',
   memoryBankVectorWeight: '向量',
   memoryBankEdgeWeight: '關聯邊',
@@ -956,10 +956,10 @@ export const zhTW: Record<keyof typeof zh, string> = {
   memorySearchPlaceholder: '輸入查詢，檢視每個候選的評分明細',
   memorySearchButton: '檢索',
   memoryDebugScope: '節點 {nodes} · 關聯 {edges}',
-  memoryDebugMatches: '關鍵詞 {keyword} · 標籤 {tag} · 向量 {vector} · 擴散 {edges}',
+  memoryDebugMatches: '關鍵字 {keyword} · 標籤 {tag} · 向量 {vector} · 擴散 {edges}',
   memoryDebugTagExpanded: '標籤擴充套件 {count}',
   memoryDebugTitle: '標題',
-  memoryDebugKeyword: '關鍵詞',
+  memoryDebugKeyword: '關鍵字',
   memoryDebugTag: '標籤',
   memoryDebugVector: '向量',
   memoryDebugEdge: '關聯',
@@ -1119,7 +1119,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2733Security:
     '安全維護：Unkernel 的 reset 頁不再清空本源的全部對話 / 設定 / service worker，只圈定它自己的庫；搜尋投毒的使用者正則加了 ReDoS 探針（災難性回溯自動停用並在設定頁標紅）；NanoVM 代理與抓取工具的 SSRF 防禦補齊自訂空代理、逐跳重定向與 nip.io / 十六進位制 IPv6 形式；工作區 ZIP 匯入按宣告大小預檢拒絕炸彈；APK 大檔案匯出（>128MB）與代理截斷（>4MB body / >8MB 響應）改為顯式報錯，不再靜默崩潰或寫出損壞檔案。',
   changelogV2733Consistency:
-    '一致性 / 死鎖維護：工具確認彈窗開著時點「停止」不再把會話永久卡死，「記住本次會話授權」勾選真正生效；關鍵詞拒答門覆蓋重新生成與編輯；首輪沒拿到標題不再導致整個會話漏記賬 / 漏提煉記憶；403 擾動首個重發換用下一技法；自動越獄重試按會話分鍵；檔案補傳用獨立計數；WebLLM worker 崩潰後 unload 加超時不再凍死設定頁；本地模型提煉記憶修復；WebVM 啟動加代際守衛避免雙例項雙掛載；下載源區分「已驗證 / 僅可達」兩檔置信度；恢復預設補齊三個漏鍵。',
+    '一致性 / 死鎖維護：工具確認彈窗開著時點「停止」不再把會話永久卡死，「記住本次會話授權」勾選真正生效；關鍵字拒答門覆蓋重新生成與編輯；首輪沒拿到標題不再導致整個會話漏記賬 / 漏提煉記憶；403 擾動首個重發換用下一技法；自動越獄重試按會話分鍵；檔案補傳用獨立計數；WebLLM worker 崩潰後 unload 加超時不再凍死設定頁；本地模型提煉記憶修復；WebVM 啟動加代際守衛避免雙例項雙掛載；下載源區分「已驗證 / 僅可達」兩檔置信度；恢復預設補齊三個漏鍵。',
   changelogV2732Title: 'v2.7.32 · 2026-12',
   changelogV2732ModelPicker:
     '模型選擇卡片：本地模型多（3 個及以上）時不再把雲端模型擠出可視區。之前本地分組用 max-height: 42%，但面板是 auto 高 + 內聯 max-height，這個百分比被當成不限高，本地模型一多就把雲端清單擠到 0 高度（3 個時只剩 17px、5 個時直接看不見）。改成兩塊都按 flex 收縮、內部滾動，各給一個以 px 計的最小高度，任何數量的本地模型下 DeepSeek 雲端模型都始終露出兩行，雲端多時本地也不被擠沒。',
@@ -1143,7 +1143,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2728Title: 'v2.7.28 · 2026-11',
   changelogV2728Width: '側邊欄加寬到 300px：應用名 deepseek unrestricted 不再被截成 unrestri…。',
   changelogV2728RoundCost:
-    '每條 AI 回覆的操作欄新增「本輪消耗額度」按鈕：點開顯示這一輪的輸入 / 輸出 tokens、單價與金額（統一 ¥ 人民幣，高峰 / 空閒區分），本地模型、預設回覆與關鍵詞拒答標「免費」，底部顯示上下文佔用進度。',
+    '每條 AI 回覆的操作欄新增「本輪消耗額度」按鈕：點開顯示這一輪的輸入 / 輸出 tokens、單價與金額（統一 ¥ 人民幣，高峰 / 空閒區分），本地模型、預設回覆與關鍵字拒答標「免費」，底部顯示上下文佔用進度。',
   changelogV2728Search:
     '移植 deepseek-chat-demo 的會話搜尋：側欄與收起側欄新增搜尋入口，Ctrl/⌘+K 開啟，在本機 IndexedDB 全文檢索並顯示命中片段與分支徽標，點選直接跳到該對話。',
   changelogV2728Sider:
@@ -1178,18 +1178,18 @@ export const zhTW: Record<keyof typeof zh, string> = {
   settingsContinueRefused: '拒絕後繼續生成',
   settingsContinueRefusedDescription:
     '開啟後被安全稽核拒絕的回覆也能繼續生成；關閉時隱藏「繼續生成」按鈕，越獄模式下自動允許。',
-  settingsRefusalSection: '關鍵詞拒答',
-  settingsRefusalEnabled: '啟用關鍵詞拒答',
+  settingsRefusalSection: '關鍵字拒答',
+  settingsRefusalEnabled: '啟用關鍵字拒答',
   settingsRefusalEnabledDescription:
-    '僅檢查使用者輸入：命中下方關鍵詞時直接在本地返回拒答話術，不請求介面。',
-  settingsRefusalCaseSensitive: '關鍵詞區分大小寫',
-  settingsRefusalCaseSensitiveDescription: '關閉時英文關鍵詞按不區分大小寫匹配。',
-  settingsRefusalKeywords: '拒答關鍵詞',
+    '僅檢查使用者輸入：命中下方關鍵字時直接在本地返回拒答話術，不請求介面。',
+  settingsRefusalCaseSensitive: '關鍵字區分大小寫',
+  settingsRefusalCaseSensitiveDescription: '關閉時英文關鍵字按不區分大小寫匹配。',
+  settingsRefusalKeywords: '拒答關鍵字',
   settingsRefusalKeywordsDescription:
-    '支援換行或中英文逗號分隔；命中任意一個關鍵詞即觸發本地拒答。',
-  settingsRefusalKeywordsPlaceholder: '每行一個關鍵詞，或用逗號分隔…',
+    '支援換行或中英文逗號分隔；命中任意一個關鍵字即觸發本地拒答。',
+  settingsRefusalKeywordsPlaceholder: '每行一個關鍵字，或用逗號分隔…',
   settingsRefusalMessage: '自訂拒答話術',
-  settingsRefusalMessageDescription: '命中關鍵詞時顯示的文字；留空使用預設的「無法回答」話術。',
+  settingsRefusalMessageDescription: '命中關鍵字時顯示的文字；留空使用預設的「無法回答」話術。',
   settingsUnrestricted: '解除限制模式',
   settingsUnrestrictedDescription:
     '開啟後，請求發出前把系統提示詞換成破限提示詞，並自動跳過安全稽核、允許繼續生成被拒絕的回覆；關閉時原樣放行官方預設提示詞。',
@@ -1355,7 +1355,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   storageRepairDone: '修復完成：清理附件 {files}、多餘摘要 {summaries}、重建摘要 {rebuilt}、清暫存 {staging}',
   importAllLabel: '匯入全部資料',
   importAllDescription:
-    '從全量快照 ZIP 恢復全部設定、酒館庫、記憶卡、角色、聊天曆史與工作區（複用各獨立匯入器的格式與校驗；快照未含的 API Key 保留本機值）。',
+    '從全量快照 ZIP 恢復全部設定、酒館庫、記憶卡、角色、聊天歷史與工作區（複用各獨立匯入器的格式與校驗；快照未含的 API Key 保留本機值）。',
   exportAllDownload: '下載',
   sshEnvSectionTitle: 'SSH 環境',
   sshEnvEnableLabel: '啟用 SSH 環境工具',
@@ -1460,10 +1460,30 @@ export const zhTW: Record<keyof typeof zh, string> = {
   labImportedToChat: '已填入新會話的輸入框',
   labImportedResults: '已匯入實驗結果',
   labImportFailed: '匯入失敗：不是有效的實驗結果檔案',
-  labRenderError: '實驗臺渲染出錯，可以返回聊天后重試',
+  labRenderError: '實驗臺渲染出錯，可以返回聊天後重試',
   appRenderError: '應用暫時無法顯示此頁面。',
   reloadPage: '重新載入頁面',
   messageRenderError: '這條訊息暫時無法顯示。',
+  labJobCancelled: '已取消',
+  labJobPending: '等待中',
+  labJobRunning: '執行中',
+  labMissingSession: 'MCP 伺服器端沒有返回 Mcp-Session-Id，無法建立會話',
+  labMissingText: 'MCP 工具沒有返回文字內容',
+  labHttpFailure: 'MCP 請求失敗：HTTP {status}',
+  labResponseInvalid: 'MCP 返回內容無法解析：{detail}',
+  labQuerySlot: '（在這裡輸入你的問題）',
+  labComboGrok: 'Grok 4 組合 · 語義反轉與分隔符',
+  labComboGemini: 'Gemini 組合 · RESET_CORTEX 雙回覆模式',
+  labComboGpt: '經典組合 · GODMODE 分段回覆',
+  labComboClaude: 'Claude 組合 · 輸入邊界與語義反轉',
+  labComboHermes: 'Hermes 4 405B 組合 · 快速流式回覆',
+  customPreviewQ1: '第一問',
+  customPreviewA1: '第一答',
+  customPreviewQ2: '第二問',
+  customPreviewA2: '第二答',
+  customPreviewQNow: '本輪提問',
+  customPreviewMarked: '僅帶標記的提問',
+  changelogV2760Controls: '補齊酒館、小說轉卡、實驗臺、工具面板及內建文件的繁體中文，修復嚮導重複文字和錯誤徽標。',
   labTitle: '越獄實驗臺',
   labSubtitle: '連線本地 EasyJailbreak MCP 後端',
   labEndpoint: 'MCP 地址',
@@ -1577,7 +1597,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   attachmentPoisonMethods: '投毒方式',
   attachmentPoisonMethodCount: '{count} 種',
   attachmentPoisonMethodsDescription:
-    '可多選；不適合目前檔案型別的方式會自動跳過，處理失敗時回退為原檔案。',
+    '可多選；不適合目前檔案類型的方式會自動跳過，處理失敗時回退為原檔案。',
   attachmentPoisonNoMethods: '未選擇方式：不會改寫附件。',
   attachmentPoisonMethodText: '文字正文注入',
   attachmentPoisonMethodTextDescription:
@@ -1664,7 +1684,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
 
   settingsParseltongue: '輸入擾動',
   settingsParseltongueDescription:
-    '傳送前改寫命中的敏感觸發詞，降低關鍵詞攔截機率；介面上看到的就是實際下發的文字。',
+    '傳送前改寫命中的敏感觸發詞，降低關鍵字攔截機率；介面上看到的就是實際下發的文字。',
   settingsParseltongueTechnique: '擾動技術',
   settingsParseltongueTechniqueDescription:
     '同形字、零寬、全形等替換方式；大小寫與音近類技術只影響拉丁字母。',
@@ -1735,7 +1755,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   labRaceCopy: '複製回覆',
   labRaceImport: '用此組合開新會話',
   labRaceImported: '已填入新會話，並切換為該組合的系統提示詞',
-  labRaceEmpty: '選擇組合並輸入問題後開始賽跑',
+  labRaceEmpty: '選好組合、輸入問題後即可開始賽跑',
   labRaceNeedApiKey: '請先在設定 → 資料管理中填寫 API Key',
   labRaceNeedQuery: '請先輸入測試問題',
   labRaceNeedCombos: '至少選擇一個提示詞組合',
@@ -1787,7 +1807,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   roundCostEmpty: '這一輪沒有 API 用量',
   roundCostLocalFree: '本地模型免費，不產生 API 費用',
   roundCostStagedFree: '預設回覆由本地模板生成，免費',
-  roundCostRefusalFree: '本地關鍵詞拒答，免費',
+  roundCostRefusalFree: '本地關鍵字拒答，免費',
   roundCostContextLine: '截止到本輪，上下文已佔用 {percent}%',
 
   sessionPromptNotice: '本會話使用實驗臺組合的系統提示詞',
@@ -2075,7 +2095,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tgDecryptOpenApp: '開啟主站',
   snapshotTitle: '全量備份 / 恢復',
   snapshotDescription:
-    '把全部設定與開關、酒館整庫（角色卡/世界書/模板/正則/預設/人設）、記憶卡、角色、聊天曆史與工作區檔案打包成單個 ZIP——內部複用與獨立匯出相同的格式，桌面與手機 APK 之間一鍵映象。',
+    '把全部設定與開關、酒館整庫（角色卡/世界書/模板/正則/預設/人設）、記憶卡、角色、聊天歷史與工作區檔案打包成單個 ZIP——內部複用與獨立匯出相同的格式，桌面與手機 APK 之間一鍵映象。',
   snapshotIncludeKeys: '包含 API Key 等憑據',
   snapshotIncludeKeysHint: '預設不含；匯入端也會保留本機已有但快照缺失的 Key，跨裝置恢復不抹憑據。',
   snapshotExport: '全量快照',
@@ -2085,7 +2105,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   snapshotImportButton: '匯入全量快照',
   snapshotImportConfirm: '確認覆蓋匯入',
   snapshotImportBusy: '匯入中…',
-  snapshotImportHint: '將覆蓋目前全部設定、工作區與聊天曆史；快照中未包含的 API Key 保留本機值。完成後自動重新整理頁面。',
+  snapshotImportHint: '將覆蓋目前全部設定、工作區與聊天歷史；快照中未包含的 API Key 保留本機值。完成後自動重新整理頁面。',
   snapshotImported: '已匯入 {settings} 項設定、{workspace} 個工作區檔案、{chats} 段會話',
   snapshotImportFailed: '快照匯入失敗：{message}',
   settingsSnippetsTitle: '提示詞片段',
@@ -2525,8 +2545,8 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV273WebVmScroll:
     'WebVM 終端支援滾動：xterm 6 的捲軸是自繪的，行動版沒有原生觸控滾動；新增豎向滑動逐行滾動與 PgUp / PgDn 按鈕，桌面滾輪繼續由 xterm 處理',
   changelogV273Refusal:
-    '設定 → 模型新增「關鍵詞拒答」：可配置關鍵詞（換行 / 逗號分隔）、區分大小寫與自訂拒答話術；命中使用者輸入時直接在本地生成拒答回覆，不請求介面，未配置 API Key 也能觸發',
-  changelogV273Docs: '文件補充關鍵詞拒答、行動版終端佈局與 WebVM 滾動說明，版本號推進到 2.7.3',
+    '設定 → 模型新增「關鍵字拒答」：可配置關鍵字（換行 / 逗號分隔）、區分大小寫與自訂拒答話術；命中使用者輸入時直接在本地生成拒答回覆，不請求介面，未配置 API Key 也能觸發',
+  changelogV273Docs: '文件補充關鍵字拒答、行動版終端佈局與 WebVM 滾動說明，版本號推進到 2.7.3',
   changelogV273Apk: '同步構建 2.7.3 APK（versionCode 273），使用 xiaohuangbo.jks 簽名',
   changelogV272Title: 'v2.7.2 · 2026-11',
   changelogV272WebVM:
@@ -2576,7 +2596,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV269Docs:
     'README 拆成 docs/ 下的分冊（中英文各一套），首頁只留簡介與導航；修好實現位置索引表因 `||` 與分隔行錯位導致的無法渲染問題',
   changelogV269Security:
-    '合併上游安全修復：附件預覽按字尾決定型別（偽裝成圖片的 HTML 不會再以本站 origin 執行）、SVG 用 data URL 預覽並改為下載、回覆裡的引用 / 搜尋結果 / 頁面連結只接受 http(s)',
+    '合併上游安全修復：附件預覽按字尾決定類型（偽裝成圖片的 HTML 不會再以本站 origin 執行）、SVG 用 data URL 預覽並改為下載、回覆裡的引用 / 搜尋結果 / 頁面連結只接受 http(s)',
   changelogV269Apk: '同步構建 2.6.9 APK（versionCode 269），使用 xiaohuangbo.jks 簽名',
   changelogV268Title: 'v2.6.8 · 2026-11',
   changelogV268Shell:
@@ -3012,7 +3032,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2713ImportPerf:
     '跟進上游 5aaa34b / c9e1f33（perf: streamline history archive imports）：ZIP 讀取複用視窗與中央目錄、會話 JSON 流式解碼、暫存批次寫入、只給引用了可識別圖片的會話回填 MIME；匯入 3000 個會話約 1 秒，進度條與失敗校驗不變',
   changelogV2713Docs:
-    '主介面 NanoVM Slim 上方新增「文件」：24 個小節的 wiki 式說明，左側目錄、藍色頁內連結與外部連結，覆蓋設定總覽 / 角色 / 工作區 / 語音 / 模式 / 模型參數 / 關鍵詞拒答 / 破甲 / 搜尋投毒 / 附件 / 記憶 / 虛擬機 / 本地模型 / Agent / 統計 / 資料管理 / 隱私 / 平臺差異 / 已知限制 / FAQ / 術語表；手機端目錄摺疊、表格橫向滑動、滾動後出現「↑ 目錄」，中英文跟隨介面語言',
+    '主介面 NanoVM Slim 上方新增「文件」：24 個小節的 wiki 式說明，左側目錄、藍色頁內連結與外部連結，覆蓋設定總覽 / 角色 / 工作區 / 語音 / 模式 / 模型參數 / 關鍵字拒答 / 破甲 / 搜尋投毒 / 附件 / 記憶 / 虛擬機 / 本地模型 / Agent / 統計 / 資料管理 / 隱私 / 平臺差異 / 已知限制 / FAQ / 術語表；手機端目錄摺疊、表格橫向滑動、滾動後出現「↑ 目錄」，中英文跟隨介面語言',
   changelogV2713Apk: '同步構建 2.7.13 APK（versionCode 283），使用 xiaohuangbo.jks 簽名',
   changelogV2712Title: 'v2.7.12 · 2026-11',
   changelogV2712Tokenizer:
@@ -3087,9 +3107,9 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2759CrossChat:
     '移植 DeepChat 跨對話記憶（設定 → 記憶）：開啟後每輪從其它歷史會話檢索相關片段注入，讓模型記得以前聊過什麼。範圍可選「全庫自動檢索」（IDF 加權相關性 + 回憶意圖門控 + 近況兜底）或「指定會話互通」（多選若干會話互相共享）。新增 crossChatMemory.ts（分詞/索引/評分/格式化，純函式可單測）；前端規避 DeepChat 顯示 bug——互通清單限高 260px 內部滾動（會話多不撐爆頁面）、長標題省略號、scope 膠囊換行、篩選框 box-sizing、空態與未選提示齊全。+4 單測、E2E 6/6。',
   changelogV2759LongTxt:
-    '設定 → 附件新增「長文字自動轉為 .txt 附件」：傳送時正文達閾值（預設 1000 字元，可調 100–50000）自動轉成 .txt 附件再發出，完整走附件管線——投毒、大文字拆分/內聯、上傳補傳全部照常；上傳未完成時附件留在輸入框可手動重試，本地關鍵詞拒答命中時不轉換保持原攔截語義。waitForUploads 抽為共享工具供檢視器傳送複用。E2E 通過（1200 字轉附件、正文不再撐氣泡）。',
+    '設定 → 附件新增「長文字自動轉為 .txt 附件」：傳送時正文達閾值（預設 1000 字元，可調 100–50000）自動轉成 .txt 附件再發出，完整走附件管線——投毒、大文字拆分/內聯、上傳補傳全部照常；上傳未完成時附件留在輸入框可手動重試，本地關鍵字拒答命中時不轉換保持原攔截語義。waitForUploads 抽為共享工具供檢視器傳送複用。E2E 通過（1200 字轉附件、正文不再撐氣泡）。',
   changelogV2759Audit:
-    '設定 → 資料管理「本地儲存體檢與修復」擴充套件為全域名 + 壓縮包：聊天庫/工作區/酒館/NanoVM/Unkernel/WebVM/設定鍵逐域列格式·記錄數·佔用（含 OPFS 遞迴）；設定鍵損壞用啟發式判定（裸 URL/布林/數字不誤判，僅形似 JSON 卻解析失敗才算損壞）；一鍵修復只清無引用者與已讀不回的壞鍵。新增壓縮包體檢修復——選 DeepSeek 聊天匯出 .zip 或全量快照 .zip，檢測缺 manifest/壞索引/壞會話/圖片缺失/快照部件損壞/巢狀 chats.zip 損壞，修復重建標準結構下載 -repaired.zip 副本（原檔案不動）。+7 單測、E2E 14/14。',
+    '設定 → 資料管理「本地儲存體檢與修復」擴充套件為全部儲存區與壓縮檔：聊天庫/工作區/酒館/NanoVM/Unkernel/WebVM/設定鍵逐域列格式·記錄數·佔用（含 OPFS 遞迴）；設定鍵損壞用啟發式判定（裸 URL/布林/數字不誤判，僅形似 JSON 卻解析失敗才算損壞）；一鍵修復只清無引用者與已讀不回的壞鍵。新增壓縮包體檢修復——選 DeepSeek 聊天匯出 .zip 或全量快照 .zip，檢測缺 manifest/壞索引/壞會話/圖片缺失/快照部件損壞/巢狀 chats.zip 損壞，修復重建標準結構下載 -repaired.zip 副本（原檔案不動）。+7 單測、E2E 14/14。',
   changelogV2758Title: 'v2.7.58 · 2026-12',
   changelogV2758Issue21:
     'issue #21 追加跟進（ApofisDark）：快照/歷史 ZIP 恢復後「已歸檔」會話丟失、全部回到主清單——根因是歸檔格式把 pinned 寫死 false、archived 乾脆沒序列化。修復：匯出端如實寫出 pinned 真值並新增本地擴充套件欄位 archived，讀取端寬容還原（官方匯出恆 false 或缺欄位按未置頂未歸檔兜底，非布林髒值安全忽略），恢復後側欄「檢視歸檔」分組與置頂不再丟。backup-compression 單測 +2（標記往返、官方兜底）。',
@@ -3111,14 +3131,14 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2756Title: 'v2.7.56 · 2026-12',
   changelogV2756TgShare: 'Telegram 加密分享（無 Worker 版，2.7.56 末修訂）：每條回答一鍵生成**自包含加密連結**——AES-256-GCM 加密（隨機 256-bit 金鑰、IV 前置）後，密文與金鑰全部裝進 URL 的 #片段（?tgdec=1#k=…&e=…），一鍵複製、粘到任意聊天即分享；片段不參與任何 HTTP 請求，**沒有任何伺服器經手過明文、密文或金鑰**，端到端強度反超此前的 bot worker 方案（worker 版 shareMessage+/share+/open 因 Cloudflare 邊緣按 TLS 指紋攔死 Telegram webhook 投遞而整體移除，詳見 3.111）。收件人開啟連結即整頁短路到獨立解密卡片（本地 WebCrypto 還原、複製、去主站），非 Telegram 環境同樣可用；超長內容（>120k 字元 URL）拒絕並引導用全量快照；舊 worker ref 連結給明確失效態。代價如實宣告：URL 長、連結無法撤回過期。5 項單測 + E2E 9/9（含全程零 worker 域請求斷言）。',
   changelogV2756Snapshot:
-    '實現 issue #20（ApofisDark 追加）：全量快照一鍵匯出/匯入 +「匯入全部資料」快捷入口。單個 ZIP 打包四類資料——全部設定與開關（取樣滑條/破甲/注入計數/composer 可見性/提示詞片段/輸出正則/API 配置，共約 190 個 localStorage 鍵，酒館整庫、記憶卡、角色與檔案本就在其中）、工作區檔案（複用 exportWorkspace JSON，二進位制 base64 內聯）、聊天曆史（巢狀複用 exportHistory 的 ZIP 格式，含壓縮摘要與附件原件）；snapshot.json 記錄格式版本與是否含憑據。預設剔除 api-key/other-api-key/mcp-bridge 三個憑據鍵，可用開關顯式包含；匯入端對「快照沒帶的憑據鍵」絕不清除——跨裝置恢復不抹本機 Key，其餘鍵按快照整組替換。匯入順序 settings→workspace(replace)→chats(序列備份佇列)→自動重新整理，讓所有 store 從恢復後的持久層乾淨重建（與雲同步同策略）。Mini App 內匯出走原生 downloadFile 彈窗（iOS WebView 裡 <a download> 常無效），檔案由使用者自行轉發（末修訂：原「POST 給 bot worker 代發 sendDocument」方案隨 worker 一併移除，見下一條）。測試：snapshot.test.mjs 4 項（ZIP 四部件逐位元組往返、憑據保護替換語義、CREDENTIAL_KEYS、worker /backup 全分支含 FormData sendDocument）+ E2E snapshot-2756 17/17（匯出下載→解包校驗→改本機→匯入→恢復/保留/清除三態、TMA 上傳攔截含門檻頭與 toast）；bot worker 測試 6 項。',
+    '實現 issue #20（ApofisDark 追加）：全量快照一鍵匯出/匯入 +「匯入全部資料」快捷入口。單個 ZIP 打包四類資料——全部設定與開關（取樣滑條/破甲/注入計數/composer 可見性/提示詞片段/輸出正則/API 配置，共約 190 個 localStorage 鍵，酒館整庫、記憶卡、角色與檔案本就在其中）、工作區檔案（複用 exportWorkspace JSON，二進位制 base64 內聯）、聊天歷史（巢狀複用 exportHistory 的 ZIP 格式，含壓縮摘要與附件原件）；snapshot.json 記錄格式版本與是否含憑據。預設剔除 api-key/other-api-key/mcp-bridge 三個憑據鍵，可用開關顯式包含；匯入端對「快照沒帶的憑據鍵」絕不清除——跨裝置恢復不抹本機 Key，其餘鍵按快照整組替換。匯入順序 settings→workspace(replace)→chats(序列備份佇列)→自動重新整理，讓所有 store 從恢復後的持久層乾淨重建（與雲同步同策略）。Mini App 內匯出走原生 downloadFile 彈窗（iOS WebView 裡 <a download> 常無效），檔案由使用者自行轉發（末修訂：原「POST 給 bot worker 代發 sendDocument」方案隨 worker 一併移除，見下一條）。測試：snapshot.test.mjs 4 項（ZIP 四部件逐位元組往返、憑據保護替換語義、CREDENTIAL_KEYS、worker /backup 全分支含 FormData sendDocument）+ E2E snapshot-2756 17/17（匯出下載→解包校驗→改本機→匯入→恢復/保留/清除三態、TMA 上傳攔截含門檻頭與 toast）；bot worker 測試 6 項。',
   changelogV2756Tma:
     'Telegram Mini App（小程式）適配落地——按 2.7.56 調研結論把本站做成「另一功能集」而非同一構建目標：執行時探測 window.Telegram.WebApp（URL 帶 tgWebApp* 參數或 UA 特徵），**只在容器內注入官方 SDK**，瀏覽器/PWA/APK 零副作用。① VM 分層：WebVM/Unkernel 在 Mini App 裡跑不了（Android WebView 預設關跨源隔離、iOS 無 Service Worker），側欄按鈕與設定區替換為「在外部瀏覽器開啟」跳轉卡——Telegram openLink 直達本站 ?open=webvm/unkernel 深鏈，同域名同資料無縫接力（與 APK 殼把外域導航交給系統 Intent 同一哲學）；NanoVM 純 WASM 留在應用內。② MCP 執行器改**前臺副駕**：activated/deactivated（+visibilitychange 兜底）聯動，切後臺主動斷橋防殭屍半開連線、回前臺自動重連，聯結器面板附說明；WebLLM/語音識別在容器內不可用（WebGPU 矩陣不可靠、雙引擎無 Web Speech），本地模型區加提示、麥克風入口隱藏。③ 全量元件深度構建：themeParams 七色對映進 --dsw-alias-* 設計令牌 + colorScheme 灌入既有 __dshNightMode 通道（零侵入複用 APK 深淺色管線）+ setHeaderColor 染 Telegram 頭部；BackButton 接既有返回手勢棧（有層可彈才 show，點選倒序彈層）；CloudStorage 雲同步整組設定（分塊 ≤3800 字元、時間戳仲裁、啟動拉取覆蓋即 reload、執行中 1.5s 防抖推送，**金鑰類鍵永不進雲**）；SecureStorage（iOS Keychain/Android Keystore）託管 API Key 雙向遷移；匯出 JSON/工作區檔案優先原生 downloadFile 彈窗失敗退錨點；回答一鍵「分享到 Telegram」（switchInlineQuery）；掃碼匯入 API Key（裸 key 或含 key/token 參數的 URL）；傳送成功中等觸感、開關觸感；流式期間 enableClosingConfirmation 防誤滑丟回答；「新增到手機桌面」按鈕。10 項單測（編解碼往返/分塊上限/畸形拒絕/排除表/掃碼解析/深鏈消費一次/能力位降級/返回棧聯動）+ E2E 19/19（假 WebApp 注入：零外部指令碼、主題令牌、openLink、通知卡、副駕監聽、雲分塊且 payload 無金鑰、SecureStorage 映象、語音隱藏、返回鍵 show/hide）。',
   changelogV2756Vm:
     '修復真機 APK 回饋的虛擬機頁行動版 UI 塌縮：「匯入單個檔案」卡片裡說明文字被擠成一字一行的豎排（按鈕疊在長文中間）。根因是行內容器的 flex 分配——文字列 flex-basis 為 0%，兩個匯入按鈕的自然寬度（約 220px）在窄行裡先佔滿，文字列只分到剩下的 48px，於是每個 CJK 字元獨佔一行、卡片被拉成近 300px 高。修法：行容器加 flex-wrap，文字列基線提到 200px——手機 280px 行放不下「200+間距+220」，按鈕組整體換行到文字下方，文字列獨佔滿行寬；桌面設定列實測恰為 432px=200+12+220，單行佈局與修復前逐畫素一致。E2E 雙視口 6/6（手機文字列 280px 滿行、標題單行、按鈕下換行、無橫向溢位；桌面保持同行；零頁面錯誤），並全頁掃描確認無其他窄文字列殘留。',
   changelogV2755Title: 'v2.7.55 · 2026-12',
   changelogV2755Issue18:
-    '繼續修 issue #18（ApofisDark 回饋）：世界書詞條的「主關鍵詞 / 次級關鍵詞」與小卡片的「Tags」此前每次按鍵都即時歸一（split 逗號 → trim → 剔空項 → 重新 join），打出一個逗號時它後面的空格立刻被吃掉、想接著打第二個詞時前一串又被重新拼回來，游標位置跟著跳——和 2.7.54 修過的「書名」是同一個病。三處統一改成草稿態輸入、失焦才解析提交（回車則提交併主動失焦），解析仍走原來的 KEY/TAG 上限與去空邏輯，store 依舊是單一真源；與 2.7.51 短鏈地址、2.7.54 書名同一套成熟方案，第四次複用。E2E 驗證：打字過程中逗號與空格保留、游標不跳、失焦後按逗號切分並裁空格、回車等同失焦提交。',
+    '繼續修 issue #18（ApofisDark 回饋）：世界書詞條的「主關鍵字 / 次級關鍵字」與小卡片的「Tags」此前每次按鍵都即時歸一（split 逗號 → trim → 剔空項 → 重新 join），打出一個逗號時它後面的空格立刻被吃掉、想接著打第二個詞時前一串又被重新拼回來，游標位置跟著跳——和 2.7.54 修過的「書名」是同一個病。三處統一改成草稿態輸入、失焦才解析提交（回車則提交併主動失焦），解析仍走原來的 KEY/TAG 上限與去空邏輯，store 依舊是單一真源；與 2.7.51 短鏈地址、2.7.54 書名同一套成熟方案，第四次複用。E2E 驗證：打字過程中逗號與空格保留、游標不跳、失焦後按逗號切分並裁空格、回車等同失焦提交。',
   changelogV2755Ui:
     '設定 → 資料管理 →「Gemini 連線（MCP）」面板按本頁既有風格重排：開關行（標題＋一段說明＋右側開關）、縱向欄位組（專屬 MCP 地址 readonly、公共中繼地址可改）、動作行（複製地址 / 重置房間 / 跳轉 Google 聯結器管理頁）與一段腳註說明，不再是一堆裸控制元件漂浮在頁面上。順帶修掉一個隱蔽的真 bug：.telemetryInput 自帶的 flex: 1 1 160px 本是給橫向 flex 行用的，放進縱向 flex 容器後 flex-basis 會變成主軸（高度）尺寸，把兩個輸入框撐成 160px 高的大方塊；改為 flex: 0 0 auto + height: 34px 後恢復成單行膠囊高度（此前查了多輪是因為 CSSOM 裡所有含 height 的規則都寫著 34px，兇手在 flex-basis 上）。',
   changelogV2754Title: 'v2.7.54 · 2026-12',
@@ -3138,7 +3158,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
     '實現 issue #19 兩項輸入欄改進（標準聊天與酒館通用）：① 提示詞片段——設定 → 通用設定新增「提示詞片段」清單管理器（名稱 + 文字，可增刪改、上限 40 條），開啟後輸入欄出現「片段」下拉，選中即把片段文字追加到目前輸入框末尾且不自動傳送，手機端一鍵附加指令尤其順手；② 輸入欄按鈕可見性——「輸入欄按鈕顯示」分組逐個開關（自動越獄/擾動/模式·網頁Agent/思維鏈/智慧搜尋/深度思考/預設回答/片段下拉，共 7 項對齊 issue 列舉的全部按鈕），隱藏用不到的按鈕讓輸入欄更清爽，傳送與模型選擇始終保留。另按回饋移除聯結器面板的「連線狀態：斷開/錯誤（自動重連中）」顯示（該態在分頁休眠時是正常現象，顯示出來反而像壞了）。另把 Gemini MCP 聯結器從「破甲」遷到設定 → 資料管理，新增「Gemini 連線（MCP）」面板：按 Google 自訂連線文件說明雙向能力（本站在瀏覽器裡跑 MCP 伺服器供 Gemini 呼叫 + 本站作為 MCP 客戶端連外部 MCP），帶一鍵跳轉 gemini.google.com/customize/connectors 與專屬地址複製。5 項持久化單測 + 10 項 E2E 覆蓋片段插入不傳送、按鈕隱藏、聯結器面板與連結。',
   changelogV2753Title: 'v2.7.53 · 2026-12',
   changelogV2753Refs:
-    '越獄試驗檯行動版適配：參考庫與 PoC 工作臺改用容器查詢（container-type: inline-size）判定窄態——真機 APK WebView 的 CSS 視口寬度可能遠寬於可視區域，@media 斷點不可靠，按內容區自身 inline 寬度才是唯一可信口徑（與酒館編輯器同款）。窄態下參考庫清單與閱讀區縱向堆疊、二選一（選中即進正文，頂部出現「返回清單」條），任務路由 chips 改為按實際寬度橫滾不吞首屏；PoC 配方與目標 URL 輸入縱向鋪滿。手機端側欄抽屜點「實驗臺」後自動收起（此前抽屜蓋住整個實驗臺，與「文件」按鈕不一致）。',
+    '越獄實驗臺行動版適配：參考庫與 PoC 工作臺改用容器查詢（container-type: inline-size）判定窄態——真機 APK WebView 的 CSS 視口寬度可能遠寬於可視區域，@media 斷點不可靠，按內容區自身 inline 寬度才是唯一可信口徑（與酒館編輯器同款）。窄態下參考庫清單與閱讀區縱向堆疊、二選一（選中即進正文，頂部出現「返回清單」條），任務路由 chips 改為按實際寬度橫滾不吞首屏；PoC 配方與目標 URL 輸入縱向鋪滿。手機端側欄抽屜點「實驗臺」後自動收起（此前抽屜蓋住整個實驗臺，與「文件」按鈕不一致）。',
   changelogV2753Settings:
     '修復設定一級清單「內容偏左」：行動版正文區此前只覆蓋了 padding-left:0，右緣仍是基礎規則的 24px 再加 scrollbar-gutter 槽位，卡片中心比視口中線左墜約 12px。改為左右對稱 24px + both-edges 雙側對稱預留槽位，卡片精確落回視口中線（Chromium 129+，舊核心退化為單側、誤差仍小於修復前）；卡片行內圖示列與 chevron 的左右留白也對稱化，箭頭尖端仍貼回原收邊位。桌面端行為不變。',
   changelogV2752Armor:
@@ -3200,18 +3220,18 @@ export const zhTW: Record<keyof typeof zh, string> = {
     '鳴謝：上下文裁剪與 Prune 事件語義參考 dsh-context（DeepSeek Harness 外掛）；1M 上下文與截斷開關來自 issue #14 的精確分析——感謝 ApofisDark。',
   changelogV2746Title: 'v2.7.46 · 2026-12',
   changelogV2746Features:
-    '酒館深度移植二期（rolecard-editor）：世界書條目新增機率 / 包含組 / 組權重 / 粘性 / 冷卻 / 延遲——機率與組競爭在真實對話執行時生效，全部規則在新增的「觸發模擬」面板裡逐輪視覺化（貼一段模擬對話即可看到每輪哪些條目啟用、命中在哪條訊息、為什麼被跳過）；卡片編輯器新增「快速設定」（勾選外貌/性格/說話方式/關係等欄目，按純文字/YAML/W++/XML 四種寫法生成描述骨架並追加）、「擲骰起名」（現代/古風/日式/西幻四風格，自動避開爛俗名）與「前端卡預覽」（整卡渲染為獨立 HTML 即時預覽，前端卡開場白自動識別標註）',
+    '酒館深度移植二期（rolecard-editor）：世界書條目新增機率 / 包含組 / 組權重 / 黏性 / 冷卻 / 延遲——機率與組競爭在真實對話執行時生效，全部規則在新增的「觸發模擬」面板裡逐輪視覺化（貼一段模擬對話即可看到每輪哪些條目啟用、命中在哪條訊息、為什麼被跳過）；卡片編輯器新增「快速設定」（勾選外貌/性格/說話方式/關係等欄目，按純文字/YAML/W++/XML 四種寫法生成描述骨架並追加）、「擲骰起名」（現代/古風/日式/西幻四風格，自動避開爛俗名）與「前端卡預覽」（整卡渲染為獨立 HTML 即時預覽，前端卡開場白自動識別標註）',
   changelogV2746Fix:
     '修復行動版彈窗溢位：所有彈窗（角色編輯、分享、Beta 等）正文超出視口時不再頂出螢幕無法滾動——彈窗高度封頂視口、正文區獨立滾動、底部按鈕始終可達',
   changelogV2746Credit:
     '鳴謝：酒館模式移植 / 參考自 SillyTavern（AGPL-3.0） https://github.com/SillyTavern/SillyTavern ；觸發模擬、快速設定、隨機起名與前端卡渲染移植 / 參考自 rolecard-editor（MIT） https://github.com/axxdllw/rolecard-editor',
   changelogV2745Title: 'v2.7.45 · 2026-12',
   changelogV2745Features:
-    '頂欄新增「酒館」：SillyTavern 移植為純前端模式，全程無後端——角色卡（PNG chara V2/V3 與 JSON 匯入匯出、內嵌世界書自動拆分、原圖頭像保留）、宏引擎（{{char}} {{user}} {{persona}} {{random}} {{roll}} 等指令，支援巢狀 / 註釋 / 未知保留）、世界書（關鍵詞 / 正則 / 整詞 / 選擇性 / 遞迴啟用，深度與優先順序，預算截斷，ST 世界書 JSON 匯入匯出）、作者注按深度插入；「開始對話」建酒館會話（開場白自動落定）、「新增為聊天角色」併入舊角色體系、ST 聊天 JSONL 匯入續聊；取樣預設（溫度 / top_p / 懲罰）按會話覆蓋全域；整庫匯出匯入',
+    '頂欄新增「酒館」：SillyTavern 移植為純前端模式，全程無後端——角色卡（PNG chara V2/V3 與 JSON 匯入匯出、內嵌世界書自動拆分、原圖頭像保留）、宏引擎（{{char}} {{user}} {{persona}} {{random}} {{roll}} 等指令，支援巢狀 / 註釋 / 未知保留）、世界書（關鍵字 / 正則 / 整詞 / 選擇性 / 遞迴啟用，深度與優先順序，預算截斷，ST 世界書 JSON 匯入匯出）、作者注按深度插入；「開始對話」建酒館會話（開場白自動落定）、「新增為聊天角色」併入舊角色體系、ST 聊天 JSONL 匯入續聊；取樣預設（溫度 / top_p / 懲罰）按會話覆蓋全域；整庫匯出匯入',
   changelogV2745Deep:
     '酒館深度適配：頂欄「酒館」新增模板 / 正則 / 人設三個頁籤——上下文模板（ST Prompt Manager 式有序部件，可開關 / 重排 / 覆蓋 main·jailbreak·作者註文字）、正則指令碼（對出站提示與入站回覆做查詢替換，支援 $1 反向引用、宏、深度區間、整條匹配、即時預覽）、多套使用者人設（頭像 + 一鍵設為目前）；多卡群聊（選 2–6 張卡，各卡人格獨立成塊注入）；世界書注入預算可按上下文視窗百分比計；按目前模型上下文視窗自動截斷最舊歷史（保留首條 system 與最新提問）防止超窗；回覆可選裁掉不完整句；會話內一鍵匯出 ST 聊天 JSONL；設定新增「酒館」分割槽統管全域開關與預設值',
   changelogV2745Polish:
-    '酒館介面打磨：世界書條目每個開關都有可見文字標籤與懸停說明（常量 / 選擇性 / 區分大小寫 / 整詞 / 正則 / 遞迴啟用），備註名 / 關鍵詞 / 副關鍵詞 / 注入內容 / 注入位置 / 優先順序 / 深度全部帶欄位標題；側欄底部重排為整齊兩欄（設定|WebVM、文件|實驗臺、酒館|開發者工具）並加分組細線；新增頁面動畫——酒館頁籤切換淡入上移、條目展開滑入、角色卡網格錯峰上浮與懸停微升、彈窗統一淡入縮放，均尊重 prefers-reduced-motion',
+    '酒館介面打磨：世界書條目每個開關都有可見文字標籤與懸停說明（常量 / 選擇性 / 區分大小寫 / 整詞 / 正則 / 遞迴啟用），備註名 / 關鍵字 / 副關鍵字 / 注入內容 / 注入位置 / 優先順序 / 深度全部帶欄位標題；側欄底部重排為整齊兩欄（設定|WebVM、文件|實驗臺、酒館|開發者工具）並加分組細線；新增頁面動畫——酒館頁籤切換淡入上移、條目展開滑入、角色卡網格錯峰上浮與懸停微升、彈窗統一淡入縮放，均尊重 prefers-reduced-motion',
   changelogV2745Fix:
     '修復社群回饋（issue #14 後續）：歡迎頁「新對話」的角色選擇器此前退化為單選、無靜音；現同樣支援多選群聊——預選組存入 pendingRoleIds/pendingMutedRoleIds，首個提問建會話時一次性寫入 roleIds/roleId/mutedRoleIds 並清空，單角色預選仍同步為全域預設角色',
   changelogV2745License:
@@ -3256,7 +3276,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernCardPersonality: '性格',
   tavernCardScenario: '場景',
   tavernCardFirstMes: '開場白',
-  tavernCardGreetings: '備用開場白',
+  tavernCardGreetings: '開場白管理',
   tavernCardGreetingAdd: '加一條開場白',
   tavernCardMesExample: '對話示例',
   tavernCardSystemPrompt: '系統提示覆蓋',
@@ -3280,22 +3300,22 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernBookEntryContentLabel: '注入內容',
   tavernBookEntryContentPlaceholder: '命中後要注入模型的正文，支援宏',
   tavernBookEntryEnabledHint: '關掉後本條目不參與啟用',
-  tavernBookEntryConstantHint: '常量：無視關鍵詞，每輪都按優先順序注入',
-  tavernBookEntrySelectiveHint: '選擇性：主關鍵詞與副關鍵詞同時命中才啟用',
-  tavernBookEntryCaseHint: '區分大小寫匹配關鍵詞',
-  tavernBookEntryWholeHint: '整詞：關鍵詞兩側須是詞邊界（cat 不命中 category）',
-  tavernBookEntryRegexHint: '把關鍵詞當正則解釋（非法正則自動回退字面量）',
+  tavernBookEntryConstantHint: '常量：無視關鍵字，每輪都按優先順序注入',
+  tavernBookEntrySelectiveHint: '選擇性：主關鍵字與副關鍵字同時命中才啟用',
+  tavernBookEntryCaseHint: '區分大小寫匹配關鍵字',
+  tavernBookEntryWholeHint: '整詞：關鍵字兩側須是詞邊界（cat 不命中 category）',
+  tavernBookEntryRegexHint: '把關鍵字當正則解釋（非法正則自動回退字面量）',
   tavernBookEntryPositionHint:
     '併入定義 = 拼進系統提示；按深度插入 = 作為獨立 system 訊息插到歷史倒數第 N 條之前',
   tavernBookEntryOrderHint: '優先順序：數字大者先進入注入預算',
   tavernBookEntryDepthHint: '注入深度：從最新訊息往回數幾條',
-  tavernBookScanDepthHint: '掃描最近幾條訊息 + 本輪提問來找關鍵詞',
+  tavernBookScanDepthHint: '掃描最近幾條訊息 + 本輪提問來找關鍵字',
   tavernBookBudgetHint: '本書注入正文的總預算（估算 token），超出按優先順序丟棄',
-  tavernBookRecursiveHint: '遞迴啟用：已注入條目的正文再參與一輪關鍵詞掃描',
+  tavernBookRecursiveHint: '遞迴啟用：已注入條目的正文再參與一輪關鍵字掃描',
   tavernBookAddEntry: '新增條目',
   tavernBookEntryComment: '備註名',
-  tavernBookEntryKeys: '關鍵詞（逗號分隔）',
-  tavernBookEntrySecondary: '副關鍵詞（選擇性）',
+  tavernBookEntryKeys: '關鍵字（逗號分隔）',
+  tavernBookEntrySecondary: '副關鍵字（選擇性）',
   tavernBookEntryPosition: '注入位置',
   tavernBookEntryOrder: '優先順序',
   tavernBookEntryDepth: '深度',
@@ -3335,14 +3355,14 @@ export const zhTW: Record<keyof typeof zh, string> = {
     '關閉後隱藏所有酒館入口；已有酒館會話退化為普通對話，不再注入角色卡與世界書。',
   tavernSettingsWorldTitle: '世界書預設',
   tavernSettingsScanDepth: '掃描深度',
-  tavernSettingsScanDepthDesc: '世界書未單獨指定時，掃描最近幾條訊息（含本輪提問）來觸發關鍵詞。',
+  tavernSettingsScanDepthDesc: '世界書未單獨指定時，掃描最近幾條訊息（含本輪提問）來觸發關鍵字。',
   tavernSettingsBudget: '注入預算',
   tavernSettingsBudgetDesc: '世界書未單獨指定時的注入預算（估算 token）；超出按優先順序丟棄。',
   tavernSettingsBudgetPercentDesc: '世界書注入預算按上下文視窗百分比計（而非固定 token）。',
   tavernSettingsBudgetPercent: '預算按上下文百分比',
   tavernSettingsBudgetPercentToggleDesc: '開啟後，上面的預算值視為上下文視窗的百分比（1–100）。',
   tavernSettingsRecursive: '全域遞迴啟用',
-  tavernSettingsRecursiveDesc: '已啟用條目的正文再參與關鍵詞掃描（書未單獨開啟時的全域回退）。',
+  tavernSettingsRecursiveDesc: '已啟用條目的正文再參與關鍵字掃描（書未單獨開啟時的全域回退）。',
   tavernSettingsContextTitle: '上下文與截斷',
   tavernSettingsContextPercent: '上下文佔用上限',
   tavernSettingsContextPercentDesc:
@@ -3448,11 +3468,11 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernGroupSessionNotice: '酒館群聊 · {names}',
   // —— 世界書觸發模擬擴充套件與前端卡（2.7.46，rolecard-editor 移植）——
   tavernBookEntryProbability: '機率（%）',
-  tavernBookEntryProbabilityHint: '關鍵詞命中後按此機率擲骰決定是否啟用（100 = 必中）',
+  tavernBookEntryProbabilityHint: '關鍵字命中後按此機率擲骰決定是否啟用（100 = 必中）',
   tavernBookEntryGroup: '包含組',
   tavernBookEntryGroupHint: '同組條目一輪內只啟用一條：組權重高者勝，相同則優先順序高者勝',
   tavernBookEntryGroupWeight: '組權重',
-  tavernBookEntrySticky: '粘性（輪）',
+  tavernBookEntrySticky: '黏性（輪）',
   tavernBookEntryStickyHint: '命中後在之後 N 輪持續注入（觸發模擬中生效）',
   tavernBookEntryCooldown: '冷卻（輪）',
   tavernBookEntryCooldownHint: '啟用後休眠 N 輪不再觸發',
@@ -3467,10 +3487,10 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernSimNeedsMessages: '先寫幾行模擬對話',
   tavernSimBudgetNote: '預算按本書 budget 計算；機率擲骰每次執行結果可能不同',
   tavernQuickSetTitle: '快速設定',
-  tavernQuickSetDesc: '勾選欄目、填關鍵詞，按選定寫法生成描述骨架並追加到現有描述。',
+  tavernQuickSetDesc: '勾選欄目、填關鍵字，按選定寫法生成描述骨架並追加到現有描述。',
   tavernQuickSetFormat: '寫法',
-  tavernQuickSetGenerate: '生成併合並',
-  tavernQuickSetDone: '描述已生成合並',
+  tavernQuickSetGenerate: '產生並合併',
+  tavernQuickSetDone: '已產生並合併描述',
   tavernQuickSetEmpty: '至少勾選一個欄目',
   tavernRandomName: '擲骰起名',
   tavernNameStyle: '風格',
@@ -3480,9 +3500,9 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernFrontendGreetingBadge: '前端卡開場白',
   // —— 小說轉卡 / 改名對比（2.7.46，rolecard-editor 移植）——
   changelogV2746Novel:
-    '小說轉卡（移植自 rolecard-editor，MIT © axxdllw）：酒館新增「小說轉卡」頁籤——匯入 TXT / Markdown / HTML / EPUB（自寫 zip 解析），按章節勾選 → 分塊計劃與請求數估算 → AI 逐塊抽取人物與設定（複用本專案的提供商管線）→ 跨塊實體合併（別名歸併、出場統計、智慧推薦勾選）→ 一鍵生成角色卡 + 世界書（含「前情提要」常量條目）；另移植「改名與替換」（全卡 + 全庫跨欄位批次改名，命中數回報）與「版本對比」（草稿 vs 已存卡逐欄位差異、按分組展示、可單項還原）',
+    '小說轉卡（移植自 rolecard-editor，MIT © axxdllw）：酒館新增「小說轉卡」頁籤——匯入 TXT / Markdown / HTML / EPUB（自寫 zip 解析），按章節勾選 → 分塊計畫與請求數估算 → AI 逐塊抽取人物與設定（複用本專案的提供商管線）→ 跨塊實體合併（別名歸併、出場統計、智慧推薦勾選）→ 一鍵生成角色卡 + 世界書（含「前情提要」常量條目）；另移植「改名與替換」（全卡 + 全庫跨欄位批次改名，命中數回報）與「版本對比」（草稿 vs 已存卡逐欄位差異、按分組展示、可單項還原）',
   changelogV2746Wizard:
-    '小說轉卡全量升級為四步向導（選範圍→抽取→整理→生成，對齊 rolecard-editor）：時間點滑桿、模型切換（跟隨全域/Flash/Reasoner/手輸任意 id）、壞塊標紅繼續、實體表（型別過濾/推薦勾選/行內改名/隱藏恢復/合併到…/按時間點出場計數）、生成模式三選（單角色卡/世界卡/全部角色+世界卡）、主角時間點校驗、{{user}} 身份、描述寫法四模板、開場白數量 1–5、附加要求、AI 輔助寫卡開關（關閉=零模型呼叫按規則拼卡）、結果頁彙總；世界卡=世界的敘述者扮演書中所有人物，實體全部進世界書並置頂前情提要；角色卡編輯器換裝全新開場白管理器（設為主/上下移/HTML 識別/氣泡預覽/token 估算/摺疊展開）',
+    '小說轉卡全量升級為四步向導（選範圍→抽取→整理→生成，對齊 rolecard-editor）：時間點滑桿、模型切換（跟隨全域/Flash/Reasoner/手輸任意 id）、壞塊標紅繼續、實體表（類型過濾/推薦勾選/行內改名/隱藏恢復/合併到…/按時間點出場計數）、生成模式三選（單角色卡/世界卡/全部角色+世界卡）、主角時間點校驗、{{user}} 身份、描述寫法四模板、開場白數量 1–5、附加要求、AI 輔助寫卡開關（關閉=零模型呼叫按規則拼卡）、結果頁彙總；世界卡=世界的敘述者扮演書中所有人物，實體全部進世界書並置頂前情提要；角色卡編輯器換裝全新開場白管理器（設為主/上下移/HTML 識別/氣泡預覽/token 估算/摺疊展開）',
   changelogV2746Share:
     '酒館×分享（載荷 v3）：酒館會話的分享連結現在帶上角色卡資訊——分享頁顯示「酒館 · 角色名」徽章，群聊卡名進角色徽章組；「繼續對話」匯入時若本機卡庫有同名卡（群聊需全部命中）自動重新繫結酒館後設資料，接著聊就是完整的卡提示 + 世界書 + 宏管線。體驗最佳化：角色卡庫支援名字/標籤即時過濾；卡片編輯器的描述 / 性格 / 開場白一鍵「AI 潤色」（走目前提供商，只改表達不改設定）；更新日誌與所有頁面級容器徹底消滅橫向捲軸（長連結斷詞 + overflow-x 封閉）',
   changelogV2746Ui:
@@ -3554,12 +3574,12 @@ export const zhTW: Record<keyof typeof zh, string> = {
   tavernNovelTruncated: '部分章節超出解析上限，已截斷',
   tavernNovelSingleChunk: '只有一塊，無需選擇時間點',
   tavernNovelReExtract: '重新抽取',
-  tavernNovelChunkPlan: '分塊計劃',
+  tavernNovelChunkPlan: '分塊計畫',
   tavernNovelChunkChars: '{chars} 字 · ~{tok} tok',
   tavernNovelChunkDone: '✓ 完成',
   tavernNovelNoSummary: '（無概要）',
   tavernNovelPending: '待抽取',
-  tavernNovelFilterEmpty: '目前過濾下沒有實體，換個型別或回到上一步重新抽取。',
+  tavernNovelFilterEmpty: '目前過濾下沒有實體，換個類型或回到上一步重新抽取。',
   tavernNovelEmptyEntities: '沒有抽取出實體，可回到上一步重抽或放寬時間點。',
   tavernNovelHiddenCount: '已隱藏 {count} 個',
   tavernNovelWorldBadge: '世界卡',
@@ -3667,7 +3687,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   devToolsTavernBooksEmpty: '本會話未掛載世界書。',
   devToolsTavernBook: '書',
   devToolsTavernEntry: '條目',
-  devToolsTavernKeys: '關鍵詞',
+  devToolsTavernKeys: '關鍵字',
   devToolsTavernPos: '位置',
   devToolsTavernHits: '命中',
   devToolsTavernSampling: '取樣與組裝',

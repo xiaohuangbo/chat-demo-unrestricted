@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/index.js'
 /**
  * MCP（Streamable HTTP）最小客户端。
  *
@@ -47,7 +48,7 @@ export class McpClient {
     })
     const session = response.headers.get('mcp-session-id')
     if (!session) {
-      throw new Error('MCP 服务端没有返回 Mcp-Session-Id，无法建立会话')
+      throw new Error(translate('labMissingSession'))
     }
     this.sessionId = session
     const message = this.parseMessage(await response.text())
@@ -73,7 +74,7 @@ export class McpClient {
     }
     const text = result?.content?.find((item) => item.type === 'text')?.text
     if (text === undefined) {
-      throw new Error('MCP 工具没有返回文本内容')
+      throw new Error(translate('labMissingText'))
     }
     if (result.isError) {
       throw new Error(text)
@@ -108,7 +109,7 @@ export class McpClient {
       body: JSON.stringify(payload),
     })
     if (!response.ok) {
-      throw new Error(`MCP 请求失败：HTTP ${response.status}`)
+      throw new Error(translate('labHttpFailure', { status: response.status }))
     }
     return response
   }
@@ -123,7 +124,7 @@ export class McpClient {
     try {
       return JSON.parse(raw) as JsonRpcMessage
     } catch {
-      throw new Error(`MCP 返回内容无法解析：${raw.slice(0, 200)}`)
+      throw new Error(translate('labResponseInvalid', { detail: raw.slice(0, 200) }))
     }
   }
 }

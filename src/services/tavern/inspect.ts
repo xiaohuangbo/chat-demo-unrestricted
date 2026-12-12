@@ -80,26 +80,27 @@ export type PersonaSource = {
 export const personaSource = (
   meta: SessionTavern,
   personas: readonly { id: string; name: string; description: string }[],
-  roleLookup: (roleId: string) => { name: string; prompt: string } | undefined
+  roleLookup: (roleId: string) => { name: string; prompt: string } | undefined,
+  ui: (label: string) => string = (label) => label
 ): PersonaSource => {
   const inline = (meta.persona ?? '').trim()
   if (inline !== '') {
-    return { kind: 'inline', label: '会话就地人设', text: inline }
+    return { kind: 'inline', label: ui('会话就地人设'), text: inline }
   }
   const ref = (meta.personaId ?? '').trim()
   if (ref.startsWith('role:')) {
     const role = roleLookup(ref.slice(5))
     return role
-      ? { kind: 'role', label: `设置角色 · ${role.name}`, text: role.prompt }
-      : { kind: 'none', label: '设置角色（已删除）', text: '' }
+      ? { kind: 'role', label: `${ui('设置角色')} · ${role.name}`, text: role.prompt }
+      : { kind: 'none', label: ui('设置角色（已删除）'), text: '' }
   }
   if (ref !== '') {
     const persona = personas.find((item) => item.id === ref)
     return persona
-      ? { kind: 'tavern', label: `酒馆人设 · ${persona.name}`, text: persona.description }
-      : { kind: 'none', label: '酒馆人设（已删除）', text: '' }
+      ? { kind: 'tavern', label: `${ui('酒馆人设')} · ${persona.name}`, text: persona.description }
+      : { kind: 'none', label: ui('酒馆人设（已删除）'), text: '' }
   }
-  return { kind: 'global', label: '全局人设', text: '' }
+  return { kind: 'global', label: ui('全局人设'), text: '' }
 }
 
 /** swipe 候选汇总 */

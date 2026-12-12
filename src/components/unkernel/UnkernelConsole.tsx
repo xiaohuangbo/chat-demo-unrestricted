@@ -1,3 +1,4 @@
+import { toolTW } from '../../i18n/toolTW.js'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
@@ -64,7 +65,7 @@ const SwitchRow = ({
 export const UnkernelConsole = () => {
   const t = useTranslate()
   const locale = useSettings((state) => state.locale)
-  const zh = locale.startsWith('zh')
+  const localize = locale === 'zh-TW' ? toolTW : (text: string) => text
   const config = useUnkernelConfig()
   const status = useUnkernel((state) => state.status)
   const error = useUnkernel((state) => state.error)
@@ -589,8 +590,8 @@ export const UnkernelConsole = () => {
         {UNKERNEL_TOOLS.map((tool) => (
           <div className={nanoStyles.switchRow} key={tool.id}>
             <div className={nanoStyles.switchText}>
-              <div className={nanoStyles.switchLabel}>{zh ? tool.label : tool.labelEn}</div>
-              <div className={nanoStyles.hint}>{zh ? tool.summary : tool.summaryEn}</div>
+              <div className={nanoStyles.switchLabel}>{locale === 'en-US' ? tool.labelEn : localize(tool.label)}</div>
+              <div className={nanoStyles.hint}>{locale === 'en-US' ? tool.summaryEn : localize(tool.summary)}</div>
             </div>
             <span className={nanoStyles.hint}>
               {config.allowAgent ? t('unkernelToolOn') : t('unkernelToolOff')}
