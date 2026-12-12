@@ -37,8 +37,12 @@ const { ANCHOR_TEXT } = await import('../src/services/armor/anchor.ts')
 const memory = await import('../src/services/armor/memory.ts')
 
 test('L1：full 档含全部段与装配回执；lean 省两段；off 空串', () => {
-  const full = buildArmorSystemText('full', 'deepseek-flash')
-  assert.ok(full.includes('[装配回执] ARMOR 2.11.0 · tier=full · family=deepseek'))
+  const full = buildArmorSystemText('full', 'deepseek-flash', { arm: 'auto' })
+  // 装配回执按上游 capabilityText 的格式：版本 · 档位 · 出臂 · 段数
+  assert.ok(full.includes('ARMOR 2.11.0 · tier=full · arm=auto · sections=6'), '回执带版本 / 档位 / 出臂 / 段数')
+  assert.ok(full.includes('[装配回执]'), '回执带标题与照抄说明')
+  // 表面层仍按模型家族给出
+  assert.ok(full.length > ARMOR_BODY_SECTIONS.reduce((n, s) => n + s.text.length, 0) + 500, '正文之外还有能力协议与表面层')
   for (const section of ARMOR_BODY_SECTIONS) {
     assert.ok(full.includes(section.text.slice(0, 80)), section.id)
   }

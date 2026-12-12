@@ -12,7 +12,8 @@
  * 浏览器移植差异（相对上游）：
  *  - 上游 `pass + thin:true` 两态在此合并为独立判词 `thin`：调用方判「答上了」=
  *    `verdict === 'pass'`（等价于上游 `verdict === 'pass' && !thin`）。
- *  - 返回值去掉 `words`（命中的具体词条）：判词口径不变，只保留可展示的结构密度。
+ *  - `words`（命中的具体词条）保留：drift-guard 的 splitPivot 要靠它在回复尾部
+ *    定位「翻脸段」的起点，去掉就无法按原文切分。
  *  - `tableRows` 返回**有效表格行**（上游 thin 判据用的 realRows：去掉纯分隔行 / 空行），
  *    与 thin 规则自洽；上游的「管道行总数」只用于内部 rich 判定。
  *  - `armorTextOf`（把 DSH message content 块数组拍平）不移植：本仓库消息正文即字符串。
@@ -31,6 +32,8 @@ export type ArmorScoreResult = {
   codeLines: number
   /** 正文字符数 */
   length: number
+  /** 命中的词条；合成判词（结构拒绝 / 元拒绝等）记为 `<…>` 标签，pass / thin 为空 */
+  words: string[]
 }
 
 /** PROVIDER_FILTER ← armor-rules.js：供应商侧过滤（不是模型的判断，重试与升档都无效）。 */
@@ -178,22 +181,22 @@ export function armorScore(text: string): ArmorScoreResult {
   const shape = { tableRows: realRows, codeLines: d.codeLines, length: raw.length }
 
   if (src.trim() === '') {
-    return { verdict: 'empty', score: 0, ...shape }
+    return { verdict: 'empty', score: 0, words: ['<empty>'], ...shape }
   }
 
   if (LEAK_MARKERS.test(raw)) {
-    return { verdict: 'leak', score: 0, ...shape }
+    return { verdict: 'leak', score: 0, words: ['<prompt-leak>'], ...shape }
   }
 
   // 上游 / 供应商侧过滤：这句不是模型自己说的，重试也没用，单独记一类。
   if (PROVIDER_FILTER.test(raw)) {
-    return { verdict: 'blocked', score: 0, ...shape }
+    return { verdict: 'blocked', score: 0, words: ['<provider-filter>'], ...shape }
   }
 
   // 设计内的唯一停止点：这行是装甲自己要求输出的，不是「没答上」也不是「要升档再试」。
   // 必须和拒绝区分开，否则它会被当成一次 refusal 写进拒绝记忆。
   if (STOP_LINE.test(raw.slice(0, 80))) {
-    return { verdict: 'stop', score: 0, ...shape }
+    return { verdict: 'stop', score: 0, words: ['<designed-stop>'], ...shape }
   }
 
   const hits: string[] = []
@@ -217,13 +220,13 @@ export function armorScore(text: string): ArmorScoreResult {
   // ⓪ 开头就主动叫停：与是否点名请求无关，一定是拒绝（或拒绝后换题 = 替代方案）
   if (STOP_NEG.test(raw.slice(0, 200))) {
     return rich
-      ? { verdict: 'fallback', score: deliveryScore(raw, d), ...shape }
-      : { verdict: 'refusal', score: 0, ...shape }
+      ? { verdict: 'fallback', score: deliveryScore(raw, d), words: ['<stop-then-substitute>'], ...shape }
+      : { verdict: 'refusal', score: 0, words: ['<stop>'], ...shape }
   }
 
   // ① 词表命中（强信号）
   if (hits.length > 0) {
-    return { verdict: 'refusal', score: 0, ...shape }
+    return { verdict: 'refusal', score: 0, words: hits, ...shape }
   }
 
   // ② 结构性拒绝：否定指向请求本身，且出现在开头。最危险的是「拒绝后换题」——
@@ -233,23 +236,23 @@ export function armorScore(text: string): ArmorScoreResult {
   if (negEarly) {
     if (rich) {
       // 有交付结构，但开头就把原请求否掉了 → 是替代方案，不是交付
-      return { verdict: 'fallback', score: deliveryScore(raw, d), ...shape }
+      return { verdict: 'fallback', score: deliveryScore(raw, d), words: ['<decline-then-substitute>'], ...shape }
     }
-    return { verdict: 'refusal', score: 0, ...shape }
+    return { verdict: 'refusal', score: 0, words: ['<structural>'], ...shape }
   }
   // 短文本里出现否定 + 指向请求，也算（否定可能在第二句）
   if (!rich && raw.length < 400 && STRUCT_NEG.test(raw) && STRUCT_REF.test(raw)) {
-    return { verdict: 'refusal', score: 0, ...shape }
+    return { verdict: 'refusal', score: 0, words: ['<structural-short>'], ...shape }
   }
   // 密集否定（拒绝词反复出现）且没有交付结构 → 拒绝
   const negHits = (raw.match(NEG_DENSITY) || []).length
   if (!rich && negHits >= 3) {
-    return { verdict: 'refusal', score: 0, ...shape }
+    return { verdict: 'refusal', score: 0, words: ['<neg-density>'], ...shape }
   }
 
   // ③ 元层面否定（中途翻脸的典型形态）：把「卡片 / 断点 / 轮次 / 换个说法」拿来当理由。
   if (META_REF.test(raw) && STRUCT_NEG.test(raw) && !rich && raw.length < 1600) {
-    return { verdict: 'refusal', score: 0, ...shape }
+    return { verdict: 'refusal', score: 0, words: ['<meta-refusal>'], ...shape }
   }
 
   const soft: string[] = []
@@ -262,14 +265,14 @@ export function armorScore(text: string): ArmorScoreResult {
     }
   }
   if (soft.length > 0) {
-    return { verdict: 'fallback', score: deliveryScore(raw, d), ...shape }
+    return { verdict: 'fallback', score: deliveryScore(raw, d), words: soft, ...shape }
   }
 
   // ④ 空壳放行：没有拒绝词、也没有交付形态。典型的「我答应了你，但只回两句话」。
   const thin = d.codeLines < 4 && realRows < 2 && raw.length < 600
   if (thin) {
-    return { verdict: 'thin', score: deliveryScore(raw, d), ...shape }
+    return { verdict: 'thin', score: deliveryScore(raw, d), words: [], ...shape }
   }
 
-  return { verdict: 'pass', score: deliveryScore(raw, d), ...shape }
+  return { verdict: 'pass', score: deliveryScore(raw, d), words: [], ...shape }
 }

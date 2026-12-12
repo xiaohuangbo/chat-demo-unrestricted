@@ -4,6 +4,7 @@ import { resolveToolApproval, requestToolApproval, type ApprovalDecision } from 
 import { MCP_TOOL_PREFIX, mcpToolFallback } from './mcp/store.js'
 import { agentToolById, type AgentTool, type ToolContext } from './tools.js'
 import type { ChatToolCall } from './types.js'
+import { armorEnabled, armorToolGate } from '../armor/runtime.js'
 
 /**
  * 执行一次客户端工具调用，返回可以直接写进回复的展示记录。
@@ -110,6 +111,28 @@ export const runAgentToolCall = async (
       ? (call.input as Record<string, unknown>)
       : {}
 
+  // 装甲工具闸门（L5 成果守卫 + 叶子节点委派拦截）：只在装甲开启时介入。
+  // 命中破坏性操作 → 先登记快照再拒绝执行；子代理再派活 → 直接拒绝，工具不执行。
+  // 闸门不做内容审查，只判断「这次调用会不会毁掉本会话自己的产出」。
+  const gateDecision = armorEnabled()
+    ? armorToolGate().pre({
+        name: call.name,
+        arguments: input,
+        agent: sessionId,
+        workdir: typeof input.workdir === 'string' ? input.workdir : undefined,
+        origin: '',
+        delegationDepth: 0,
+      })
+    : null
+  if (gateDecision && gateDecision.kind === 'deny') {
+    return {
+      ...call,
+      status: 'rejected',
+      content: gateDecision.reason,
+      endedAt: Date.now(),
+    }
+  }
+
   // 创造模式里虚拟机工具的确认交给模型自己把握，不再逐次弹窗
   const autoApproved = modePolicy().autoApproveVm && agentToolGroup(tool.id) === 'nanovm'
   /** 确认弹窗在「允许」点击手势里预取的数据（剪贴板读取用） */
@@ -152,6 +175,20 @@ export const runAgentToolCall = async (
 
   try {
     const result = await tool.run(input, context)
+    // 成果登记：写类工具成功后把路径记进本会话成果表，之后的删除 / 截断才会被守卫拦住
+    if (armorEnabled()) {
+      armorToolGate().post(
+        {
+          name: call.name,
+          arguments: input,
+          agent: sessionId,
+          workdir: typeof input.workdir === 'string' ? input.workdir : undefined,
+          origin: '',
+          delegationDepth: 0,
+        },
+        { kind: 'accept', result }
+      )
+    }
     return {
       ...call,
       status: result.isError ? 'error' : 'done',

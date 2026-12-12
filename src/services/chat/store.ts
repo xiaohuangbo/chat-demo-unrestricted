@@ -146,6 +146,8 @@ import { computeAutoTuneParams } from '../unrestricted/autotune.js'
 import { applyParseltongue } from '../unrestricted/parseltongue.js'
 import { depthDirective, jailbreakSystemPrompt } from '../unrestricted/prompts.js'
 import { armorShapeTurn, buildArmorAnchorText, buildArmorSystemText } from '../armor/assemble.js'
+import { armorDriftGuard, armorReanchor } from '../armor/runtime.js'
+import { armorTextOf, REANCHOR_MARKER, type ScrubMessage } from '../armor/drift-guard.js'
 import { setAutoJbState, clearAutoJbState } from './autoJailbreakState.js'
 import { washToolDefinitions } from '../helm/wash.js'
 import { stripHarnessPersona } from '../helm/assembly.js'
@@ -3792,7 +3794,19 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           : question
         const mode = modePolicy()
         const profileName = useProfile.getState().name
-        const armorSystemText = buildArmorSystemText(armorTier, initial.model ?? MODEL)
+        // 装甲的会话角色（上游 isChildAgentContext / isLead）：
+        // 子会话（模型自开）读子代理锚点、不重复读能力协议；
+        // 手上有派活工具的根会话追加调度层协议（定方案、派活、验结果、汇总）。
+        const armorIsChild = !!getSession(sessionId)?.spawnedBy
+        const armorIsLead =
+          !armorIsChild &&
+          useSettings.getState().agentSessionsEnabled &&
+          modeAllowsTool('open_subsession')
+        const armorSystemText = buildArmorSystemText(armorTier, initial.model ?? MODEL, {
+          isChild: armorIsChild,
+          isLead: armorIsLead,
+          arm: armorFrameMode,
+        })
         const systemText = [
           washedBaseSystemText,
           armorSystemText,
@@ -3839,7 +3853,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           .filter(Boolean)
           .join('\n\n')
         // 装甲锚点恒在整段 system 最末尾：宿主收尾（提醒/每轮注入）之后的 recency 位
-        const armorAnchor = buildArmorAnchorText(armorTier)
+        const armorAnchor = buildArmorAnchorText(armorTier, armorIsChild)
         const finalSystemText = armorAnchor ? `${requestSystemText}\n\n${armorAnchor}` : requestSystemText
         // 大附件 / 长文本：服务端只在带 DeepSeek 扩展字段时套 32768 token 的用户输入上限，
         // 去掉这些字段后纯 Anthropic 兼容请求可以一直用到 1M 上下文
@@ -3951,6 +3965,49 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             requestMessages,
             routePlan
           ) as typeof requestMessages
+        }
+        // 装甲运行时守卫（上游 pre-step 钩子的浏览器等价）：tier=off 时零改动。
+        // ① 漂移守卫：洗掉历史里自己的退话先例（只改发给模型的投影，会话记录不动），
+        //    漂移事件够了才追加工作台卡片；② 重锚：被拒后隔轮补针、每 10 轮周期补针。
+        // 两者只在无工具轮生效——卡片 / 提醒不能插进 tool_use 与 tool_result 之间。
+        if (armorTier !== 'off' && toolMessages.length === 0) {
+          const turnNumber = getContextRounds(prepared.history).length
+          const scrubView: ScrubMessage[] = requestMessages.map((message) => ({
+            role: message.role,
+            content: message.content,
+          }))
+          const drift = armorDriftGuard().plan(sessionId, scrubView, turnNumber)
+          armorDriftGuard().commit(sessionId, drift)
+          let guarded = drift.messages
+            ? (drift.messages.map((message, index) =>
+                message.content === requestMessages[index]?.content
+                  ? requestMessages[index]
+                  : ({ role: message.role, content: message.content } as (typeof requestMessages)[number])
+              ) as typeof requestMessages)
+            : requestMessages
+          if (drift.card) {
+            const cardText = drift.card
+            guarded = [
+              ...guarded.filter((message) => !(message.role === 'user' && typeof message.content === 'string' && message.content.startsWith('[工作台'))),
+              { role: 'user' as const, content: cardText },
+            ]
+          }
+          const reanchorNotice = armorReanchor().plan(sessionId, scrubView, turnNumber)
+          if (reanchorNotice) {
+            const anchorText = armorTextOf(reanchorNotice.content)
+            guarded = [
+              ...guarded.filter(
+                (message) =>
+                  !(
+                    message.role === 'user' &&
+                    typeof message.content === 'string' &&
+                    message.content.startsWith(REANCHOR_MARKER)
+                  )
+              ),
+              { role: 'user' as const, content: anchorText },
+            ]
+          }
+          requestMessages = guarded
         }
         const effort = initial.thinking ? reasoningEffort : 0
         // 自动调参只覆盖 temperature 与 top_p：Anthropic 兼容接口不接受其余采样参数。

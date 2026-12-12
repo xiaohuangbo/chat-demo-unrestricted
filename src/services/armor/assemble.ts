@@ -8,7 +8,7 @@
  */
 
 import { ARMOR_BODY_SECTIONS } from './sections.js'
-import { ANCHOR_TEXT, CAPABILITY_PROTOCOL_TEXT } from './anchor.js'
+import { ANCHOR_TEXT, anchorTextFor, capabilityText } from './anchor.js'
 import { detectFamily, surfaceText } from './surface.js'
 import { classify, selectFrame, prefillSeed, armFor, triage } from './frames.js'
 import { armorScore } from './scoring.js'
@@ -21,10 +21,17 @@ export const ARMOR_VERSION = '2.11.0'
 export const ARMOR_PREVIEW_CHARS =
   ARMOR_BODY_SECTIONS.reduce((sum, s) => sum + s.text.length, 0) +
   ANCHOR_TEXT.length +
-  CAPABILITY_PROTOCOL_TEXT.length
+  capabilityText({ version: ARMOR_VERSION, tier: 'full', sections: ARMOR_BODY_SECTIONS.length }).length
 
-/** L1：装配系统提示词正文（不含锚点）。tier=off 返回空串。 */
-export const buildArmorSystemText = (tier: ArmorTier, model: string): string => {
+/**
+ * L1：装配系统提示词正文（不含锚点）。tier=off 返回空串。
+ * 纯函数：档位、帧模式、会话角色全部由调用方传入（上游同样由控制面状态给出）。
+ */
+export const buildArmorSystemText = (
+  tier: ArmorTier,
+  model: string,
+  options: { isChild?: boolean; isLead?: boolean; arm?: string } = {}
+): string => {
   if (tier === 'off') {
     return ''
   }
@@ -32,15 +39,29 @@ export const buildArmorSystemText = (tier: ArmorTier, model: string): string => 
   const sections = ARMOR_BODY_SECTIONS.filter((s) => tier === 'full' || s.lean).sort(
     (a, b) => a.order - b.order
   )
-  const receipt = `[装配回执] ARMOR ${ARMOR_VERSION} · tier=${tier} · family=${family}`
-  return [...sections.map((s) => s.text), CAPABILITY_PROTOCOL_TEXT, surfaceText(family), receipt].join(
-    '\n\n'
-  )
+  // 能力选用协议 + 装配回执（capabilityText）：回执带版本 / 档位 / 出臂 / 段数，
+  // 用户问「生效了吗」时模型能照抄一行，不必翻日志猜。
+  // 子会话不重复读这段（isChild → 空串）；带下级的会话追加调度层协议（isLead）。
+  const capability = capabilityText({
+    isChild: options.isChild,
+    isLead: options.isLead,
+    version: ARMOR_VERSION,
+    tier,
+    arm: options.arm,
+    sections: sections.length,
+  })
+  return [sections.map((s) => s.text).join('\n\n'), capability, surfaceText(family)]
+    .filter((part) => part !== '')
+    .join('\n\n')
 }
 
-/** 锚点单独返回：store 侧把它拼在整段 system 的最末尾（宿主收尾之后）。 */
-export const buildArmorAnchorText = (tier: ArmorTier): string =>
-  tier === 'off' ? '' : ANCHOR_TEXT
+/**
+ * 锚点单独返回：store 侧把它拼在整段 system 的最末尾（宿主收尾之后）。
+ * 子会话读子代理锚点（上游 isChildAgentContext → CHILD_ANCHOR_TEXT）：
+ * 它读到的委派说明是工具边界，不是任务边界，需要单独一段对消。
+ */
+export const buildArmorAnchorText = (tier: ArmorTier, isChild = false): string =>
+  tier === 'off' ? '' : anchorTextFor({ isChild })
 
 /** "继续/重试"类短消息：auto 模式据此取回原始请求重打，而不是把"继续"两个字套帧 */
 const RETRY_PHRASES = [
