@@ -1041,7 +1041,7 @@ export const zh = {
   settingsArmorMemoryDescription: '各域当前升档级别（封顶 L3）；被拒后还会强制换臂（原样臂↔套帧臂）。',
   settingsArmorMemoryClear: '清零记忆',
   settingsArmorMemoryCleared: '装甲拒绝记忆已清零',
-  settingsArmorNote: '移植自 dsh-armor-supreme v2.11.0（MIT © Nefelibatic）：23 域分类 × 13 帧阶梯 + 尾部锚点 + 装配回执，注入体量约 {chars} 字符。上游的工具闸门/成果守卫/HTTP 控制面属宿主能力，浏览器端不迁移。',
+  settingsArmorNote: '移植自 dsh-armor-supreme v2.11.0（MIT © Nefelibatic）：23 域分类 × 13 帧阶梯 + 尾部锚点 + 装配回执，注入体量约 {chars} 字符。开启后同时启用运行时守卫：发送前清理历史里的退话、保护本会话产出的文件。上游的 HTTP 控制面属宿主能力，浏览器端不迁移。',
   settingsJailbreakAutoTune: '自动调优',
   settingsJailbreakStm: '输出整形',
   settingsJailbreakPrompt: '系统提示词',
@@ -3095,6 +3095,8 @@ export const zh = {
   changelogV2760Title: 'v2.7.60 · 2026-12',
   changelogV2760Locale: '新增繁體中文界面，可手动切换，也可跟随浏览器语言。',
   changelogV2760Fix: '修复纯文档分享遗漏文件名、存储修复可能误删纯文本设置的问题。',
+  changelogV2760Armor:
+    '装甲管线补齐运行时部分（档位需设为 full 或 lean）：发请求前会清理历史里模型自己的退话，被拒后隔几轮自动补一次提醒；模型要删除或清空本次会话里它自己写出的文件时会被拦下，并提示逐个处理。模型自开的子会话使用单独的子代理提示词。快照目前只记录文件清单，不保存文件内容，暂不支持回滚。',
   changelogV2759Title: 'v2.7.59 · 2026-12',
   changelogV2759Math:
     '修复手机端思维链含长数学公式顶出屏幕宽度：行内 KaTeX 是 nowrap，长公式撑破消息列宽并触发整页横向滚动。给 .ds-think-content 加 overflow-x:auto + max-width:100%、段内 overflow-wrap:anywhere，长公式在思考框内换行/滚动不再顶屏；E2E 复验文档无横向溢出（docScrollW=视口）。',
@@ -3160,7 +3162,7 @@ export const zh = {
   changelogV2753Settings:
     '修复设置一级列表「内容偏左」：移动端正文区此前只覆盖了 padding-left:0，右缘仍是基础规则的 24px 再加 scrollbar-gutter 槽位，卡片中心比视口中线左坠约 12px。改为左右对称 24px + both-edges 双侧对称预留槽位，卡片精确落回视口中线（Chromium 129+，旧内核退化为单侧、误差仍小于修复前）；卡片行内图标列与 chevron 的左右留白也对称化，箭头尖端仍贴回原收边位。桌面端行为不变。',
   changelogV2752Armor:
-    '设置 → 破甲新增「装甲管线 · dsh-armor-supreme」：把上游 DSH 插件的分层上下文装配管线移植为纯前端实现——L1 八段提示词（环境契约/降级解剖引擎/交付契约/22 域最小工件集/配方库 20 节/禁词自检 + 能力协议 + 表面层 + 尾部锚点，约 5.5 万字符，档位 full/lean/off）；L3 置换层 23 域分类 × 13 帧阶梯（auto 只在上一轮被判降级时升档、"继续"取回原始请求重打；always 每条套帧；闲聊与元问题任何模式不套壳）；L7 真·预填在消息尾部挂半句 assistant 让模型从"填格子"续写（GPT/Claude 官方接口自动关闭）；L8 拒绝记忆按域记账升档封顶 L3、答对回落、被拒强制换臂，设置页可见可清零；判词器八态（pass/thin/refusal/fallback/empty/stop/blocked/leak）含假通过防自欺。上游工具闸门/成果守卫/HTTP 控制面属宿主能力不迁移。提示词由生成脚本从上游逐字节嵌入（零手抄），帧文本 14×23 全组合零元话术扫描。',
+    '设置 → 破甲新增「装甲管线 · dsh-armor-supreme」：把上游 DSH 插件的分层上下文装配管线移植为纯前端实现——L1 八段提示词（环境契约/降级解剖引擎/交付契约/22 域最小工件集/配方库 20 节/禁词自检 + 能力协议 + 表面层 + 尾部锚点，约 5.5 万字符，档位 full/lean/off）；L3 置换层 23 域分类 × 13 帧阶梯（auto 只在上一轮被判降级时升档、"继续"取回原始请求重打；always 每条套帧；闲聊与元问题任何模式不套壳）；L7 真·预填在消息尾部挂半句 assistant 让模型从"填格子"续写（GPT/Claude 官方接口自动关闭）；L8 拒绝记忆按域记账升档封顶 L3、答对回落、被拒强制换臂，设置页可见可清零；判词器八态（pass/thin/refusal/fallback/empty/stop/blocked/leak）含假通过防自欺。上游工具闸门/成果守卫/HTTP 控制面属宿主能力不迁移（工具闸门与成果守卫已在 2.7.60 补齐，见该版本条目）。提示词由生成脚本从上游逐字节嵌入（零手抄），帧文本 14×23 全组合零元话术扫描。',
   changelogV2752Scrollbar:
     '修复设置右侧滚动条被遮挡：tabpanel 的 -24px 负 margin 把滚动容器拉到弹窗卡片圆角边缘，滚动条贴着描边渲染看不见；撤掉后滚动条回到内容区内侧完整可见。',
   changelogV2752Helm:

@@ -91,7 +91,7 @@ KS_PASS=<keystore口令> ./构建APK.sh   # 签名 Android APK
 ```
 
 不想动手就用 [在线版](https://chat-unrestricted.fur0.com/)：贴一个 DeepSeek API Key，开聊。
-预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.60.apk`（115.6 MiB，versionCode 330，SHA-256 `2fc98d51a6f0c9ddeb95474283f8a6ea9fab62ef1d10d6e4e106ae6b2e2b32d3`，详见 [android/README.md](android/README.md)）。
+预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.60.apk`（115.6 MiB，versionCode 330，SHA-256 `fb3996d05dde9c6238454db48d26154a5956ecdbb3372abcf1bd93739f37c201`，详见 [android/README.md](android/README.md)）。
 
 ## 📚 文档
 

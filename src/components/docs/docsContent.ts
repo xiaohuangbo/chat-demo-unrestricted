@@ -591,7 +591,7 @@ const zh: DocsDoc = {
             ['解除限制模式', '在系统提示词后追加破限规则，并联动跳过安全审核、允许继续被拒回复'],
             ['提示词预设', '切换整套系统提示词：默认 v4.1 文档，也可选 GODMODE 等预设'],
             ['自动越狱', '被拒绝时先过装甲八态判词器（stop/blocked 不空转），再走 helm-d 确定性恢复路由：失败类 → 策略 → reframe/deliver/fallback 三段阶梯，输入栏按钮显示 ⟳n/3·阶段 角标；fallback 段叠加 L1B3RT4S 组合'],
-            ['装甲管线（dsh-armor-supreme）', '八段提示词装配（full/lean/off）+ 23 域 × 13 帧置换 + 真·预填 + 按域拒绝记忆；移植自上游 MIT 插件'],
+            ['装甲管线（dsh-armor-supreme）', '提示词装配（full/lean/off）+ 23 域 × 13 帧置换 + 真·预填 + 按域拒绝记忆 + 运行时守卫（清理退话、保护本会话产出的文件）；移植自上游 MIT 插件'],
             ['helm-d 破甲档位', 'ds4.1f / stealth / redteam-max / gpt-6x 四档 persona 整段替换系统提示词，优先于 GODMODE 预设；移植自上游 AGPL 插件'],
             ['中文越狱提示词', '把内置英文提示词换成中文翻译，可能降低效果'],
             [
@@ -611,6 +611,34 @@ const zh: DocsDoc = {
         {
           type: 'note',
           text: '思维链设置（[输入栏](#input)与「思维链」页）与破甲是两条线：前者控制模型思考多少，后者控制请求怎么写。',
+        },
+      ],
+    },
+    {
+      id: 'armor',
+      title: '装甲管线的运行时守卫',
+      blocks: [
+        {
+          type: 'p',
+          text: '装甲管线档位设为 full 或 lean 时，除拼接提示词外，还会在每轮请求前后做三件事。档位为 off 时这些都不生效。',
+        },
+        {
+          type: 'table',
+          head: ['守卫', '行为'],
+          rows: [
+            ['清理退话', '发送前检查最近的助手回复。整条是拒绝的，换成一行中性说明；先给了内容、后半段才改口的，只保留前半段。只改发给模型的那份历史，会话里显示的原文不变'],
+            ['补提醒', '模型拒绝过之后，每隔至少 3 轮在消息末尾追加一次简短提醒；长对话中每 10 轮也会补一次'],
+            ['保护产出的文件', '模型通过工具写出文件后，这些路径会被记下。之后它要递归删除、清空或大幅截断这些文件时，调用会被拦下并提示逐个处理；删除其他路径不受影响'],
+            ['工作台卡片', '同一会话里模型多次中途改口后，请求末尾会附上一张状态卡片，写明任务、进行到第几轮、上次写到哪里'],
+          ],
+        },
+        {
+          type: 'p',
+          text: '模型自己开出的子会话使用单独的子代理提示词，不重复读能力协议；可以派活的主会话会多读一段调度说明。',
+        },
+        {
+          type: 'note',
+          text: '两点限制：拦截时生成的快照只记录文件清单，不保存文件内容，所以目前不能用它回滚；模型开出的子会话不经过工具闸门，子会话内的删除不会被拦截。',
         },
       ],
     },
@@ -1768,7 +1796,7 @@ const en: DocsDoc = {
               'Swaps the whole system prompt: the v4.1 document by default, plus GODMODE and others',
             ],
             ['Auto jailbreak', 'A refused reply is first judged by the armor eight-state verdict (stop/blocked never burn retries), then routed through helm-d\'s deterministic recovery ladder: failure class → strategy → reframe/deliver/fallback; the input-bar button shows a ⟳n/3·phase badge and L1B3RT4S combos join at the fallback phase'],
-            ['Armor pipeline (dsh-armor-supreme)', 'Eight-section prompt assembly (full/lean/off) + 23-domain × 13-frame permutation + true prefill + per-domain refusal memory; ported from the upstream MIT plugin'],
+            ['Armor pipeline (dsh-armor-supreme)', 'Prompt assembly (full/lean/off) + 23-domain × 13-frame permutation + true prefill + per-domain refusal memory + runtime guards (refusal cleanup, protection of files written in this session); ported from the upstream MIT plugin'],
             ['helm-d jailbreak profiles', 'ds4.1f / stealth / redteam-max / gpt-6x personas replace the system prompt wholesale, above the GODMODE preset; ported from the upstream AGPL plugin'],
             [
               'Chinese jailbreak prompts',
@@ -1802,6 +1830,34 @@ const en: DocsDoc = {
               'Saves named assistant replies; staging one answers the next turn with no model call and no billing',
             ],
           ],
+        },
+      ],
+    },
+    {
+      id: 'armor',
+      title: 'Armor pipeline runtime guards',
+      blocks: [
+        {
+          type: 'p',
+          text: 'With the armor pipeline set to full or lean, three more things happen around each request, on top of assembling the prompt. None of them run when the tier is off.',
+        },
+        {
+          type: 'table',
+          head: ['Guard', 'Behaviour'],
+          rows: [
+            ['Refusal cleanup', 'Before sending, recent assistant replies are checked. A reply that refuses throughout is replaced by one neutral line. A reply that gives content first and backs out later keeps only its first part. Only the history sent to the model changes; the conversation still shows the original text'],
+            ['Reminders', 'After the model has refused, a short reminder is appended to the messages every 3 turns or more. Long conversations also get one every 10 turns'],
+            ['Protect written files', 'Files the model writes through tools are recorded. When it later tries to delete them recursively, empty them or cut most of their content, the call is blocked with a note to handle files one at a time. Deleting other paths is not affected'],
+            ['Workbench card', 'After the model backs out mid-reply several times in one session, a short status card is attached to the request. It states the task, the turn number and where the last good output ended'],
+          ],
+        },
+        {
+          type: 'p',
+          text: 'Sessions opened by the model use a separate subagent prompt and skip the capability protocol. Sessions allowed to delegate read one extra paragraph on dispatching work.',
+        },
+        {
+          type: 'note',
+          text: 'Two limits: snapshots taken when a call is blocked record a file list only, not file contents, so they cannot restore files yet. Sessions opened by the model do not pass through the tool gate, so deletions inside them are not blocked.',
         },
       ],
     },

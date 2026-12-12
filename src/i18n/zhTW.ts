@@ -1043,7 +1043,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   settingsArmorMemoryDescription: '各域目前升檔級別（封頂 L3）；被拒後還會強制換臂（原樣臂↔套幀臂）。',
   settingsArmorMemoryClear: '清零記憶',
   settingsArmorMemoryCleared: '裝甲拒絕記憶已清零',
-  settingsArmorNote: '移植自 dsh-armor-supreme v2.11.0（MIT © Nefelibatic）：23 域分類 × 13 幀階梯 + 尾部錨點 + 裝配回執，注入體量約 {chars} 字元。上游的工具閘門/成果守衛/HTTP 控制面屬宿主能力，瀏覽器端不遷移。',
+  settingsArmorNote: '移植自 dsh-armor-supreme v2.11.0（MIT © Nefelibatic）：23 域分類 × 13 幀階梯 + 尾部錨點 + 裝配回執，注入體量約 {chars} 字元。開啟後同時啟用執行階段守衛：發送前清理歷史裡的退話、保護本次對話產出的檔案。上游的 HTTP 控制面屬宿主能力，瀏覽器端不遷移。',
   settingsJailbreakAutoTune: '自動調優',
   settingsJailbreakStm: '輸出整形',
   settingsJailbreakPrompt: '系統提示詞',
@@ -3097,6 +3097,8 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2760Title: 'v2.7.60 · 2026-12',
   changelogV2760Locale: '新增繁體中文介面，可手動切換，也可跟隨瀏覽器語言。',
   changelogV2760Fix: '修復純文件分享遺漏檔名、儲存修復可能誤刪純文字設定的問題。',
+  changelogV2760Armor:
+    '裝甲管線補齊執行階段部分（檔位需設為 full 或 lean）：發送請求前會清理歷史裡模型自己的退話，被拒絕後隔幾輪自動補一次提醒；模型要刪除或清空本次對話中它自己寫出的檔案時會被攔下，並提示逐個處理。模型自開的子對話使用單獨的子代理提示詞。快照目前只記錄檔案清單，不保存檔案內容，暫不支援回復。',
   changelogV2759Title: 'v2.7.59 · 2026-12',
   changelogV2759Math:
     '修復手機端思維鏈含長數學公式頂出螢幕寬度：行內 KaTeX 是 nowrap，長公式撐破訊息列寬並觸發整頁橫向滾動。給 .ds-think-content 加 overflow-x:auto + max-width:100%、段內 overflow-wrap:anywhere，長公式在思考框內換行/滾動不再頂屏；E2E 複驗文件無橫向溢位（docScrollW=視口）。',
@@ -3162,7 +3164,7 @@ export const zhTW: Record<keyof typeof zh, string> = {
   changelogV2753Settings:
     '修復設定一級清單「內容偏左」：行動版正文區此前只覆蓋了 padding-left:0，右緣仍是基礎規則的 24px 再加 scrollbar-gutter 槽位，卡片中心比視口中線左墜約 12px。改為左右對稱 24px + both-edges 雙側對稱預留槽位，卡片精確落回視口中線（Chromium 129+，舊核心退化為單側、誤差仍小於修復前）；卡片行內圖示列與 chevron 的左右留白也對稱化，箭頭尖端仍貼回原收邊位。桌面端行為不變。',
   changelogV2752Armor:
-    '設定 → 破甲新增「裝甲管線 · dsh-armor-supreme」：把上游 DSH 外掛的分層上下文裝配管線移植為純前端實現——L1 八段提示詞（環境契約/降級解剖引擎/交付契約/22 域最小工件集/配方庫 20 節/禁詞自檢 + 能力協議 + 表面層 + 尾部錨點，約 5.5 萬字符，檔位 full/lean/off）；L3 置換層 23 域分類 × 13 幀階梯（auto 只在上一輪被判降級時升檔、"繼續"取回原始請求重打；always 每條套幀；閒聊與元問題任何模式不套殼）；L7 真·預填在訊息尾部掛半句 assistant 讓模型從"填格子"續寫（GPT/Claude 官方介面自動關閉）；L8 拒絕記憶按域記賬升檔封頂 L3、答對回落、被拒強制換臂，設定頁可見可清零；判詞器八態（pass/thin/refusal/fallback/empty/stop/blocked/leak）含假通過防自欺。上游工具閘門/成果守衛/HTTP 控制面屬宿主能力不遷移。提示詞由生成指令碼從上游逐位元組嵌入（零手抄），幀文字 14×23 全組合零元話術掃描。',
+    '設定 → 破甲新增「裝甲管線 · dsh-armor-supreme」：把上游 DSH 外掛的分層上下文裝配管線移植為純前端實現——L1 八段提示詞（環境契約/降級解剖引擎/交付契約/22 域最小工件集/配方庫 20 節/禁詞自檢 + 能力協議 + 表面層 + 尾部錨點，約 5.5 萬字符，檔位 full/lean/off）；L3 置換層 23 域分類 × 13 幀階梯（auto 只在上一輪被判降級時升檔、"繼續"取回原始請求重打；always 每條套幀；閒聊與元問題任何模式不套殼）；L7 真·預填在訊息尾部掛半句 assistant 讓模型從"填格子"續寫（GPT/Claude 官方介面自動關閉）；L8 拒絕記憶按域記賬升檔封頂 L3、答對回落、被拒強制換臂，設定頁可見可清零；判詞器八態（pass/thin/refusal/fallback/empty/stop/blocked/leak）含假通過防自欺。上游工具閘門/成果守衛/HTTP 控制面屬宿主能力不遷移（工具閘門與成果守衛已在 2.7.60 補齊，見該版本條目）。提示詞由生成指令碼從上游逐位元組嵌入（零手抄），幀文字 14×23 全組合零元話術掃描。',
   changelogV2752Scrollbar:
     '修復設定右側捲軸被遮擋：tabpanel 的 -24px 負 margin 把滾動容器拉到彈窗卡片圓角邊緣，捲軸貼著描邊渲染看不見；撤掉後捲軸回到內容區內側完整可見。',
   changelogV2752Helm:
