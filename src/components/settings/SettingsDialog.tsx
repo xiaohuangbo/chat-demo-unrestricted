@@ -35,6 +35,7 @@ import {
   exportHistory,
   importHistory,
   mergeHistory,
+  type ImportOptions,
   type ImportProgress,
 } from '../../services/chat/backup.js'
 import {
@@ -192,7 +193,12 @@ import { useFeedback } from '../../services/chat/feedbackStore.js'
 import { composeSystemPrompt } from '../../services/chat/systemPrompt.js'
 import { formatCustomCotContext } from '../../services/chat/customCot.js'
 import { DEFAULT_CUSTOM_COT } from '../../services/chat/defaultCot.js'
-import { useTranslate, type TranslationKey, type TranslationMessage } from '../../i18n/index.js'
+import {
+  translate,
+  useTranslate,
+  type TranslationKey,
+  type TranslationMessage,
+} from '../../i18n/index.js'
 import { Button } from '../base/Button.js'
 import { IconButton } from '../base/IconButton.js'
 import { Modal } from '../base/Modal.js'
@@ -1806,6 +1812,10 @@ const TelemetrySettings = () => {
 const ChangelogSetting = () => {
   const t = useTranslate()
   const groups: { title: TranslationKey; items: TranslationKey[] }[] = [
+    {
+      title: 'changelogV2761Title',
+      items: ['changelogV2761Import'],
+    },
     {
       title: 'changelogV2760Title',
       items: ['changelogV2760Locale', 'changelogV2760Controls', 'changelogV2760Fix', 'changelogV2760Armor'],
@@ -3963,10 +3973,13 @@ const ImportConfirm = ({
 }) => {
   const t = useTranslate()
   const isMerge = mode === 'merge'
+  const { options } = historyImport
+  const setOptions = (patch: Partial<ImportOptionState>) =>
+    historyImport.setOptions({ ...options, ...patch })
   return (
     <Modal
       title={t(isMerge ? 'historyMergeImportConfirmTitle' : 'historyImportConfirmTitle')}
-      className={styles.importConfirm}
+      className={clsx(styles.importConfirm, styles.scrollable)}
       onClose={historyImport.cancel}
       footer={
         <>
@@ -3986,6 +3999,66 @@ const ImportConfirm = ({
       <div className={styles.importConfirmText}>
         {t(isMerge ? 'historyMergeImportConfirmDescription' : 'historyImportConfirmDescription')}
       </div>
+      {/* 2.7.61 导入选项：分支 / 最近若干个对话 / 单对话消息上限 */}
+      <section className={styles.importOptions} aria-label={t('historyImportOptionsTitle')}>
+        <div className={styles.importOptionsTitle}>{t('historyImportOptionsTitle')}</div>
+
+        <div className={styles.importOption}>
+          <Switch
+            checked={options.currentBranchOnly}
+            onChange={(currentBranchOnly) => setOptions({ currentBranchOnly })}
+            label={t('historyImportBranchesLabel')}
+          />
+          <div className={styles.importOptionText}>
+            <div className={styles.importOptionLabel}>{t('historyImportBranchesLabel')}</div>
+            <div className={styles.importOptionHint}>
+              {t(
+                options.currentBranchOnly
+                  ? 'historyImportBranchesCurrent'
+                  : 'historyImportBranchesAll'
+              )}
+              {' · '}
+              {t(
+                options.currentBranchOnly
+                  ? 'historyImportBranchesCurrentHint'
+                  : 'historyImportBranchesAllHint'
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.importOption}>
+          <div className={styles.importOptionText}>
+            <div className={styles.importOptionLabel}>{t('historyImportMaxSessionsLabel')}</div>
+            <div className={styles.importOptionHint}>{t('historyImportMaxSessionsHint')}</div>
+          </div>
+          <ParamControl
+            label={t('historyImportMaxSessionsLabel')}
+            value={options.maxSessions}
+            min={1}
+            max={100_000}
+            step={1}
+            optional
+            onChange={(maxSessions) => setOptions({ maxSessions })}
+          />
+        </div>
+
+        <div className={styles.importOption}>
+          <div className={styles.importOptionText}>
+            <div className={styles.importOptionLabel}>{t('historyImportMaxMessagesLabel')}</div>
+            <div className={styles.importOptionHint}>{t('historyImportMaxMessagesHint')}</div>
+          </div>
+          <ParamControl
+            label={t('historyImportMaxMessagesLabel')}
+            value={options.maxMessages}
+            min={2}
+            max={1_000_000}
+            step={1}
+            optional
+            onChange={(maxMessages) => setOptions({ maxMessages })}
+          />
+        </div>
+      </section>
     </Modal>
   )
 }
@@ -4084,6 +4157,20 @@ const SettingCell = ({
   )
 }
 
+/** 导入确认框里的三个选项；两项数字留空（null）表示不限制。 */
+type ImportOptionState = {
+  /** false = 导入全部分支（默认）；true = 只导入当前显示的分支 */
+  currentBranchOnly: boolean
+  maxSessions: number | null
+  maxMessages: number | null
+}
+
+const defaultImportOptions = (): ImportOptionState => ({
+  currentBranchOnly: false,
+  maxSessions: null,
+  maxMessages: null,
+})
+
 /** 选文件后先提示；确认后才检查文件并执行导入。merge 只追加更新绝不删旧档，replace 全量覆盖。 */
 const useHistoryImport = (mode: 'merge' | 'replace') => {
   const [file, setFile] = useState<File | null>(null)
@@ -4091,6 +4178,8 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
   const [status, setStatus] = useState<Status>(null)
   /** 导入进度：已处理条目 / 总条目与已写入暂存的会话数 */
   const [progress, setProgress] = useState<ImportProgress | null>(null)
+  /** 导入选项：每次选文件时重置为默认，不沿用上一次的选择 */
+  const [options, setOptions] = useState<ImportOptionState>(defaultImportOptions)
   const importing = useRef(false)
 
   const confirm = async () => {
@@ -4103,9 +4192,17 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
     setStatus(null)
     setProgress({ done: 0, total: 0 })
     try {
+      const importOptions: ImportOptions = {
+        branches: options.currentBranchOnly ? 'current' : 'all',
+        ...(options.maxSessions === null ? {} : { maxSessions: options.maxSessions }),
+        ...(options.maxMessages === null ? {} : { maxMessages: options.maxMessages }),
+      }
+      // 「只导入最近 N 个」略过了对话时，在结果后追加一句；没略过则为空串。
+      const skippedText = (count: number): string =>
+        count > 0 ? translate('historyImportSkipped', { count }) : ''
       let successStatus: Status
       if (mode === 'merge') {
-        const result = await mergeHistory(file, setProgress)
+        const result = await mergeHistory(file, setProgress, importOptions)
         successStatus = {
           key: 'historyMerged',
           params: {
@@ -4113,11 +4210,18 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
             updated: result.updated,
             kept: result.kept,
             total: result.total,
+            skipped: skippedText(result.skippedBySessionLimit),
           },
         }
       } else {
-        const count = await importHistory(file, setProgress)
-        successStatus = { key: count === 1 ? 'historyImportedOne' : 'historyImported', params: { count } }
+        const summary = await importHistory(file, setProgress, importOptions)
+        successStatus = {
+          key: summary.imported === 1 ? 'historyImportedOne' : 'historyImported',
+          params: {
+            count: summary.imported,
+            skipped: skippedText(summary.skippedBySessionLimit),
+          },
+        }
       }
       setStatus(successStatus)
     } catch {
@@ -4129,7 +4233,20 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
     }
   }
 
-  return { file, busy, status, progress, select: setFile, cancel: () => setFile(null), confirm }
+  return {
+    file,
+    busy,
+    status,
+    progress,
+    options,
+    setOptions,
+    select: (next: File) => {
+      setOptions(defaultImportOptions())
+      setFile(next)
+    },
+    cancel: () => setFile(null),
+    confirm,
+  }
 }
 
 /** 历史导入入口：merge 仅追加与更新且绝不删旧档；replace 为全量覆盖替换。 */

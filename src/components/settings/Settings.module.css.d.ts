@@ -33,6 +33,13 @@ declare const styles: {
   readonly mobileConfirm: string
   readonly importConfirm: string
   readonly importConfirmText: string
+  readonly scrollable: string
+  readonly importOptions: string
+  readonly importOptionsTitle: string
+  readonly importOption: string
+  readonly importOptionText: string
+  readonly importOptionLabel: string
+  readonly importOptionHint: string
   readonly deleteConfirm: string
   readonly deleteActions: string
   readonly importProgress: string

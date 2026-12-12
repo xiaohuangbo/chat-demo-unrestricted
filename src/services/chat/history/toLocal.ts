@@ -23,6 +23,43 @@ export type LocalSession = {
   images: Map<string, string>
 }
 
+/** 分支导入方式：all 保留全部节点；current 只保留当前显示的分支。 */
+export type ImportBranches = 'all' | 'current'
+
+export type ToLocalOptions = {
+  branches?: ImportBranches
+  /** 单个对话最多保留的消息条数；超出时保留最近的并截到一条完整提问开头。缺省不限。 */
+  maxMessages?: number
+}
+
+/**
+ * 把对话裁到 maxMessages 条以内，保留最近的内容。
+ * 截断点落在一条提问上：对话从提问开始，提问与回答成对，不会以半截回答开头。
+ */
+const clampMessages = (
+  messages: Message[],
+  rootMessageId: string | null | undefined,
+  maxMessages: number
+): Pick<Session, 'messages' | 'rootMessageId'> => {
+  if (!(maxMessages > 0) || messages.length <= maxMessages) {
+    return { messages, rootMessageId: rootMessageId ?? null }
+  }
+  const kept = messages.slice(messages.length - maxMessages)
+  const firstUser = kept.findIndex((message) => message.role === 'user')
+  // 窗口内一条提问都没有：保留窗口内能找到的第一条提问之前的全部内容没有意义，退回整段
+  if (firstUser < 0) {
+    return { messages, rootMessageId }
+  }
+  const trimmed = kept.slice(firstUser)
+  const root = trimmed[0]
+  if (!root) {
+    return { messages: [], rootMessageId: null }
+  }
+  // 新根不再挂在被裁掉的父消息上
+  root.parentId = null
+  return { messages: trimmed, rootMessageId: root.id }
+}
+
 const time = (value: string) => Date.parse(value)
 
 const toFile = (file: FileEntry): FileAttachment => ({
@@ -234,8 +271,14 @@ const toAssistant = (message: ChatMessage): AssistantMessage => {
 /**
  * 按 id 排序还原消息树：父消息的 id 必须更小、角色交替、根为提问。
  * current_message_id 到根的路径为当前分支；其余节点默认选中 id 最大的子消息。
+ *
+ * @param branches - all 保留全部节点（编辑提问 / 重新生成留下的其他分支都在）；
+ *   current 只保留当前分支这一条路径，其余节点丢弃。
  */
-const buildTree = (file: SessionFile): Pick<Session, 'messages' | 'rootMessageId'> => {
+const buildTree = (
+  file: SessionFile,
+  branches: ImportBranches
+): Pick<Session, 'messages' | 'rootMessageId'> => {
   const sorted = [...file.messages].sort((a, b) => a.id - b.id)
   const byId = new Map<number, Message>()
   const messages = sorted.map((message) => {
@@ -267,11 +310,27 @@ const buildTree = (file: SessionFile): Pick<Session, 'messages' | 'rootMessageId
     parent.selectedChildId = current.id
     current = parent
   }
-  return { messages, rootMessageId: current.id }
+  if (branches === 'all') {
+    return { messages, rootMessageId: current.id }
+  }
+  // 仅当前分支：沿 selectedChildId 从根走到当前消息，其余节点全部丢弃。
+  const kept: Message[] = []
+  for (let node: Message | undefined = current; node; node = node.selectedChildId ? byId.get(Number(node.selectedChildId)) : undefined) {
+    kept.push(node)
+  }
+  for (const [index, node] of kept.entries()) {
+    // 留下的节点不再引用被丢弃的兄弟分支
+    node.selectedChildId = kept[index + 1]?.id
+  }
+  return { messages: kept, rootMessageId: current.id }
 }
 
 /** 转换单个会话，并列出本会话目录下需要从 ZIP 读取的图片。 */
-export const toLocalSession = (file: SessionFile): LocalSession => {
+export const toLocalSession = (
+  file: SessionFile,
+  options: ToLocalOptions = {}
+): LocalSession => {
+  const tree: Pick<Session, 'messages' | 'rootMessageId'> = buildTree(file, options.branches ?? 'all')
   const session: Session = {
     id: file.id,
     // 空标题按「新对话」显示，导出时还原为 null。
@@ -281,7 +340,7 @@ export const toLocalSession = (file: SessionFile): LocalSession => {
     // issue #21 跟进：置顶/归档随快照恢复，侧栏分组与「查看归档」不再丢
     ...(file.pinned ? { pinned: true } : {}),
     ...(file.archived ? { archived: true } : {}),
-    ...buildTree(file),
+    ...clampMessages(tree.messages, tree.rootMessageId, options.maxMessages ?? 0),
   }
   // 本地扩展（issue #21）：还原压缩摘要。消息 id 在还原时直接沿用归档数字 id 的字符串形式；
   // 摘要为空或截止消息不在树里（异常数据）时按未压缩处理，不影响会话本体导入。
@@ -303,6 +362,16 @@ export const toLocalSession = (file: SessionFile): LocalSession => {
       }
     }
   }
+  // 只收集保留下来的消息引用的图片：被裁掉的分支或超出上限的消息，其图片不再读取。
+  const keptImages = new Map<string, string>()
+  for (const message of session.messages) {
+    if (message.role !== 'user') {
+      continue
+    }
+    for (const file of message.files) {
+      keptImages.set(file.id, '')
+    }
+  }
   const images = new Map<string, string>()
   for (const message of file.messages) {
     for (const item of message.fragments) {
@@ -310,7 +379,7 @@ export const toLocalSession = (file: SessionFile): LocalSession => {
         continue
       }
       for (const entry of item.files) {
-        if (!entry.is_image) {
+        if (!entry.is_image || !keptImages.has(entry.id)) {
           continue
         }
         // 读取端把条目名规范为 NFC，引用也按同样规则比较。

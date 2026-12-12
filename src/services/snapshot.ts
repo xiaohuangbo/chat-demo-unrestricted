@@ -183,6 +183,7 @@ export const importSnapshot = async (file: File): Promise<SnapshotImportSummary>
   const workspaceResult = importWorkspace(workspaceText, 'replace')
   const chatsFile = new File([new Uint8Array(chatsBytes)], 'chats.zip', { type: 'application/zip' })
   const { importHistory } = await import('./chat/backup.js')
-  const chats = await importHistory(chatsFile)
+  // 快照恢复始终完整导入，不使用设置页的可选导入选项。
+  const { imported: chats } = await importHistory(chatsFile)
   return { settings: written, workspace: workspaceResult.imported, chats }
 }

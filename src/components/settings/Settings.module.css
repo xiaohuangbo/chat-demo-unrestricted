@@ -506,8 +506,54 @@
   padding-bottom: 24px;
 }
 
+/* 导入确认框带选项后在小屏上会超高：限制高度并允许滚动，操作按钮留在弹窗底部 */
+.scrollable {
+  max-height: calc(100vh - 160px);
+  max-height: calc(100dvh - 160px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
 .importConfirmText {
   color: var(--dsw-alias-label-primary);
+}
+
+/* 导入选项（2.7.61）：标题 + 三行，每行左侧说明、右侧控件 */
+.importOptions {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+}
+
+.importOptionsTitle {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.importOption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+
+.importOptionText {
+  flex: 1;
+  min-width: 0;
+}
+
+.importOptionLabel {
+  font-size: 13px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.importOptionHint {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-tertiary);
 }
 
 .deleteConfirm {
