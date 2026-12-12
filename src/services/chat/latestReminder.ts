@@ -1,7 +1,6 @@
 import { getRegionName, provinces, specialPlaceName, type UserLocation } from '../location.js'
 import type { Locale, ReminderPlatform } from '../settings.js'
 import { formatDate } from '../../utils/format.js'
-import { translate } from '../../i18n/index.js'
 
 /**
  * latest_reminder 伪造配置（设置 → 遥测）。
@@ -100,7 +99,7 @@ const locationName = (location: UserLocation | null, locale: Locale): string => 
   if (location.place) {
     return specialPlaceName(location.place, locale)
   }
-  if (location.region === 'CN' && locale === 'zh-CN') {
+  if (location.region === 'CN' && locale.startsWith('zh')) {
     const province = provinces.find((item) => item.code === location.province)
     const city = province?.cities.find((item) => item.code === location.city)
     return city?.name ?? province?.name ?? getRegionName('CN', locale)
@@ -144,7 +143,7 @@ export const createLatestReminder = (
   const date = (active ? parseForgeryDate(active.date) : null) ?? now
   // 语言必须取官方列表里的写法；不在列表内时退回界面语言对应值
   const entry = active ? findForgeryLanguage(active.language) : undefined
-  const language = entry?.value ?? translate('latestReminderLanguage')
+  const language = entry?.value ?? FORGERY_LANGUAGES.find((item) => item.locale === locale)?.value ?? 'English'
   // 星期按语言段对应的语言书写（官方文档要求），用 Intl 派生，用户无需手填
   const weekdayLocale = entry?.locale ?? locale
   const locationText =

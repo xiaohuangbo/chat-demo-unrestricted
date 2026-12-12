@@ -58,6 +58,7 @@ import {
   getRegionName,
   provinces,
   specialPlaces,
+  specialPlaceName,
   type SpecialPlace,
 } from '../../services/location.js'
 import {
@@ -1161,7 +1162,7 @@ const LocationSetting = () => {
               { value: '', label: t('settingsLocationNone') },
               ...specialPlaces.map((item) => ({
                 value: item.id,
-                label: locale === 'zh-CN' ? item.zh : item.en,
+                label: specialPlaceName(item.id, locale),
               })),
             ]}
             onChange={(value) => {
@@ -1239,6 +1240,7 @@ const LocaleSetting = () => {
           value={locale}
           options={[
             { value: 'zh-CN', label: t('settingsLocaleZhCN'), lang: 'zh-CN' },
+            { value: 'zh-TW', label: t('settingsLocaleZhTW'), lang: 'zh-TW' },
             { value: 'en-US', label: t('settingsLocaleEnUS'), lang: 'en' },
           ]}
           onChange={setLocale}
@@ -1803,6 +1805,10 @@ const TelemetrySettings = () => {
 const ChangelogSetting = () => {
   const t = useTranslate()
   const groups: { title: TranslationKey; items: TranslationKey[] }[] = [
+    {
+      title: 'changelogV2760Title',
+      items: ['changelogV2760Locale', 'changelogV2760Fix'],
+    },
     {
       title: 'changelogV2759Title',
       items: ['changelogV2759ShareFile', 'changelogV2759LongTxt', 'changelogV2759Collapse', 'changelogV2759CrossChat', 'changelogV2759Math', 'changelogV2759Audit'],

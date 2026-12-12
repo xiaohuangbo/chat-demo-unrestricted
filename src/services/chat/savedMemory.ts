@@ -268,12 +268,12 @@ export const extractMemoriesFromTurn = async ({
   const existingBlock =
     existing.length > 0
       ? existing.map((item) => `[${item.id}] ${item.content}`).join('\n')
-      : locale === 'zh-CN'
+      : locale.startsWith('zh')
         ? '（暂无）'
         : '(none)'
-  const system = locale === 'zh-CN' ? EXTRACTOR_SYSTEM_ZH : EXTRACTOR_SYSTEM_EN
+  const system = locale.startsWith('zh') ? EXTRACTOR_SYSTEM_ZH : EXTRACTOR_SYSTEM_EN
   const prompt =
-    locale === 'zh-CN'
+    locale.startsWith('zh')
       ? `已有记忆：\n${existingBlock}\n\n本轮对话：\n用户：${question}\n助手：${assistantText.slice(0, 600)}`
       : `Existing memories:\n${existingBlock}\n\nThis turn:\nUser: ${question}\nAssistant: ${assistantText.slice(0, 600)}`
   const controller = new AbortController()

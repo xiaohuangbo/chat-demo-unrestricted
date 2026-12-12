@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.59-6d5efc?style=flat-square">
+  <img src="https://img.shields.io/badge/version-2.7.60-6d5efc?style=flat-square">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-2f9e44?style=flat-square">
   <img src="https://img.shields.io/badge/backend-0-1976d2?style=flat-square">
   <a href="https://chat-unrestricted.fur0.com/"><img src="https://img.shields.io/badge/🌐_在线版-PWA-7c4dff?style=flat-square"></a>
@@ -91,15 +91,16 @@ KS_PASS=<keystore口令> ./构建APK.sh   # 签名 Android APK
 ```
 
 不想动手就用 [在线版](https://chat-unrestricted.fur0.com/)：贴一个 DeepSeek API Key，开聊。
-预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.59.apk`（115.4 MiB，versionCode 329，SHA-256 `593ff7f5b234007f61e109597a62871460b6ac84d96ef8395932c59e291ac349`，详见 [android/README.md](android/README.md)）。
+预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.60.apk`（115.5 MiB，versionCode 330，SHA-256 `b313ba754d04c52d62568962a0b52c720eae71de096f49655f21e1604ad45b7c`，详见 [android/README.md](android/README.md)）。
 
 ## 📚 文档
 
-[是什么](docs/zh/01-what-is-this.md) · [原版限制](docs/zh/02-original-limits.md) · [改动全录 3.1–3.111](docs/zh/03-changes.md) · [行为对照](docs/zh/04-behaviour.md) · [设置速查](docs/zh/05-settings.md) · [请求体解剖](docs/zh/06-request.md) · [实现索引](docs/zh/07-implementation.md) · [隐私与网络](docs/zh/08-privacy.md) · [构建](docs/zh/09-build.md) · [已知限制](docs/zh/10-known-limits.md) · [许可](docs/zh/11-license.md) —— 英文见 [docs/en/](docs/en/README.md)。应用内「文档」页同主题双语。
+[是什么](docs/zh/01-what-is-this.md) · [原版限制](docs/zh/02-original-limits.md) · [改动全录 3.1–3.115](docs/zh/03-changes.md) · [行为对照](docs/zh/04-behaviour.md) · [设置速查](docs/zh/05-settings.md) · [请求体解剖](docs/zh/06-request.md) · [实现索引](docs/zh/07-implementation.md) · [隐私与网络](docs/zh/08-privacy.md) · [构建](docs/zh/09-build.md) · [已知限制](docs/zh/10-known-limits.md) · [许可](docs/zh/11-license.md) —— 英文见 [docs/en/](docs/en/README.md)。应用内「文档」页同主题双语。
 
 ## 最近版本
 
-- **2.7.59** 分享含文件名 · 手机端裁剪修复 · 折叠思维链 · 跨对话记忆 · 长文本转附件 · 存储体检 —— [§3.114](docs/zh/03-changes.md#3114-分享文件名折叠思维链跨对话记忆长文本转附件公式溢出与存储体检2759)
+- **2.7.60** 繁體中文与数据修复 — [§3.115](docs/zh/03-changes.md#3115-繁體中文与数据修复-2760)
+- **2.7.59** 分享含文件名 · 公式溢出修复 · 折叠思维链 · 跨对话记忆 · 长文本转附件 · 存储体检 —— [§3.114](docs/zh/03-changes.md#3114-分享文件名折叠思维链跨对话记忆长文本转附件公式溢出与存储体检2759)
 - **2.7.58** 快照保留归档/置顶（issue #21 跟进）· 手机端裁剪修复 + 八向拖拽 · 分享可含发送的图片 —— [§3.113](docs/zh/03-changes.md#3113-快照保留归档与置顶手机端裁剪八向化分享可携带图片2758)
 - **2.7.57** 快照携带压缩摘要（issue #21）· 图片全屏查看器（裁剪/旋转/发送）· DeepChat 式追加合并导入 —— [§3.112](docs/zh/03-changes.md#3112-快照携带压缩摘要图片查看器与-deepchat-追加合并导入2757)
 - **2.7.56** Telegram 小程序全量适配（去 Worker 化：自包含加密链接、纯下载快照）· 全量快照导出/导入 · 虚拟机页移动端修复 —— [§3.108–§3.111](docs/zh/03-changes.md)

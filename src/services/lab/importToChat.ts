@@ -10,7 +10,7 @@ import { closeLab } from './labStore.js'
  */
 export const importPromptToChat = (prompt: string): boolean => {
   const placeholder =
-    useSettings.getState().locale === 'zh-CN' ? '（在这里填写你的问题）' : '[your question here]'
+    useSettings.getState().locale.startsWith('zh') ? '（在这里填写你的问题）' : '[your question here]'
   // 攻击器的模板里常带 {query} 占位符，导入时换成可读占位，避免直接发送字面量
   const text = prompt.trim().replaceAll('{query}', placeholder)
   if (!text) {

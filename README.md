@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.7.59-6d5efc?style=flat-square">
+  <img src="https://img.shields.io/badge/version-2.7.60-6d5efc?style=flat-square">
   <img src="https://img.shields.io/badge/license-AGPL--3.0-2f9e44?style=flat-square">
   <img src="https://img.shields.io/badge/backend-0-1976d2?style=flat-square">
   <a href="https://chat-unrestricted.fur0.com/"><img src="https://img.shields.io/badge/🌐_live-PWA-7c4dff?style=flat-square"></a>
@@ -91,15 +91,16 @@ KS_PASS=<keystore-pass> ./构建APK.sh   # signed Android APK
 ```
 
 Or just use the [live demo](https://chat-unrestricted.fur0.com/): paste a DeepSeek API key and go.
-Prebuilt APK: `deepseek-unrestricted-2.7.59.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (115.4 MiB, versionCode 329, SHA-256 `593ff7f5b234007f61e109597a62871460b6ac84d96ef8395932c59e291ac349`; see [android/README.md](android/README.md)).
+Prebuilt APK: `deepseek-unrestricted-2.7.60.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (115.5 MiB, versionCode 330, SHA-256 `b313ba754d04c52d62568962a0b52c720eae71de096f49655f21e1604ad45b7c`; see [android/README.md](android/README.md)).
 
 ## Docs
 
-[What is this](docs/en/01-what-is-this.md) · [Original limits](docs/en/02-original-limits.md) · [Full changelog 3.1–3.111](docs/en/03-changes.md) · [Behaviour matrix](docs/en/04-behaviour.md) · [Settings reference](docs/en/05-settings.md) · [Request anatomy](docs/en/06-request.md) · [Implementation index](docs/en/07-implementation.md) · [Privacy & network](docs/en/08-privacy.md) · [Build](docs/en/09-build.md) · [Known limits](docs/en/10-known-limits.md) · [License](docs/en/11-license.md). The in-app Docs page mirrors all of it bilingually.
+[What is this](docs/en/01-what-is-this.md) · [Original limits](docs/en/02-original-limits.md) · [Full changelog 3.1–3.115](docs/en/03-changes.md) · [Behaviour matrix](docs/en/04-behaviour.md) · [Settings reference](docs/en/05-settings.md) · [Request anatomy](docs/en/06-request.md) · [Implementation index](docs/en/07-implementation.md) · [Privacy & network](docs/en/08-privacy.md) · [Build](docs/en/09-build.md) · [Known limits](docs/en/10-known-limits.md) · [License](docs/en/11-license.md). The in-app Docs page mirrors all of it bilingually.
 
 ## Recent releases
 
-- **2.7.59** share file names · mobile crop fix · collapse thinking · cross-chat memory · long-text→.txt · storage audit — [§3.114](docs/en/03-changes.md#3114-share-file-names-collapse-thinking-cross-chat-memory-long-text-to-txt-formula-overflow-and-storage-audit-2759)
+- **2.7.60** Traditional Chinese and data fixes — [§3.115](docs/en/03-changes.md#3115-traditional-chinese-and-data-fixes-2760)
+- **2.7.59** share file names · formula overflow fix · collapse thinking · cross-chat memory · long-text→.txt · storage audit — [§3.114](docs/en/03-changes.md#3114-share-file-names-collapse-thinking-cross-chat-memory-long-text-to-txt-formula-overflow-and-storage-audit-2759)
 - **2.7.58** snapshots keep archived/pinned (issue #21 follow-up) · mobile crop fixed + 8-way handles · shares can include sent images — [§3.113](docs/en/03-changes.md#3113-snapshots-keep-archivedpinned-mobile-crop-8-way-handles-shares-can-include-images-2758)
 - **2.7.57** snapshots carry compressed summaries (issue #21) · fullscreen image viewer (crop/rotate/send) · DeepChat-style append-merge import — [§3.112](docs/en/03-changes.md#3112-snapshots-carry-compressed-summaries-image-viewer-and-deepchat-append-merge-import-2757)
 - **2.7.56** full Telegram Mini App adaptation (de-Workerized: self-contained encrypted links, pure-download snapshots) · full snapshot export/import · mobile VM-page fix — [§3.108–§3.111](docs/en/03-changes.md)

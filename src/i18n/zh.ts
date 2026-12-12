@@ -3072,6 +3072,9 @@ export const zh = {
     'NanoVM 工具链新增 PyBot 超级专家系统：纯 Python 规则聊天机器人（约 64 万行，无模型权重），安装内置快照后可用 pybot -i 连续对话、pybot -p 单次提问或管道输入；交互模式支持 /reset 与 /exit，实测加载约 6–8 秒、每轮 2–5 秒',
   // —— 酒馆模式（SillyTavern 移植，2.7.45）——
   changelogV2752Title: 'v2.7.52 · 2026-12',
+  changelogV2760Title: 'v2.7.60 · 2026-12',
+  changelogV2760Locale: '新增繁體中文界面，可手动切换，也可跟随浏览器语言。',
+  changelogV2760Fix: '修复纯文档分享遗漏文件名、存储修复可能误删纯文本设置的问题。',
   changelogV2759Title: 'v2.7.59 · 2026-12',
   changelogV2759Math:
     '修复手机端思维链含长数学公式顶出屏幕宽度：行内 KaTeX 是 nowrap，长公式撑破消息列宽并触发整页横向滚动。给 .ds-think-content 加 overflow-x:auto + max-width:100%、段内 overflow-wrap:anywhere，长公式在思考框内换行/滚动不再顶屏；E2E 复验文档无横向溢出（docScrollW=视口）。',
@@ -3595,6 +3598,7 @@ export const zh = {
   tavernDiffRestore: '还原此项',
   tavernDiffCount: '{count} 处差异',
   latestReminderLanguage: '中文',
+  settingsLocaleZhTW: '繁體中文',
   settingsLocaleZhCN: '简体中文',
   settingsLocaleEnUS: 'English',
   statsWeekTavern: '其中酒馆 AI：{tokens} tokens · {cost}',

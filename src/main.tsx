@@ -4,8 +4,7 @@ import { App } from './app/App.js'
 import { setupTheme } from './app/theme.js'
 import { Button } from './components/base/Button.js'
 import { ErrorBoundary } from './components/base/ErrorBoundary.js'
-import { en } from './i18n/en.js'
-import { zh } from './i18n/zh.js'
+import { useTranslate } from './i18n/index.js'
 import { useSettings } from './services/settings.js'
 import { ensureKatex } from './services/markdown/katex.js'
 import { hydrateWorkspace, refreshWorkspaceQuota } from './services/workspace/store.js'
@@ -31,8 +30,8 @@ void initNetProxy()
 void initTelegram()
 
 const AppRecovery = () => {
-  const locale = useSettings.getState().locale === 'zh-CN' ? 'zh-CN' : 'en-US'
-  const messages = locale === 'zh-CN' ? zh : en
+  const locale = useSettings((state) => state.locale)
+  const t = useTranslate()
   useEffect(() => {
     window.__boot?.ready()
     // A startup error can latch the boot overlay before React commits this fallback.
@@ -41,9 +40,9 @@ const AppRecovery = () => {
 
   return (
     <main lang={locale} style={{ padding: '32px 16px', textAlign: 'center' }}>
-      <p role="alert">{messages.appRenderError}</p>
+      <p role="alert">{t('appRenderError')}</p>
       <Button variant="outlined" size="m" onClick={() => window.location.reload()}>
-        {messages.reloadPage}
+        {t('reloadPage')}
       </Button>
     </main>
   )

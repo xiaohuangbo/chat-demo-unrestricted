@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locale.js'
+
 import { cityNames, regionCodes, regionNameOverrides, provinceNames } from './locationData.js'
 
 export { regionCodes } from './locationData.js'
@@ -12,19 +14,19 @@ export const provinces = Object.entries(provinceNames).map(([code, name]) => ({
 
 /** 科幻/特殊位置：空间站、月球、火星，覆盖普通行政区选择 */
 export const specialPlaces = [
-  { id: 'station-satellite', zh: '空间站 · 卫星', en: 'Space Station · Satellite' },
-  { id: 'station-core', zh: '空间站 · 空间站', en: 'Space Station · Station' },
-  { id: 'moon-near', zh: '月球 · 月之明面', en: 'Moon · Near Side' },
-  { id: 'moon-far', zh: '月球 · 月之暗面', en: 'Moon · Far Side' },
-  { id: 'mars-center', zh: '火星 · 时空管理中心', en: 'Mars · Spacetime Management Center' },
+  { id: 'station-satellite', tw: '太空站 · 衛星', zh: '空间站 · 卫星', en: 'Space Station · Satellite' },
+  { id: 'station-core', tw: '太空站 · 太空站', zh: '空间站 · 空间站', en: 'Space Station · Station' },
+  { id: 'moon-near', tw: '月球 · 月之明面', zh: '月球 · 月之明面', en: 'Moon · Near Side' },
+  { id: 'moon-far', tw: '月球 · 月之暗面', zh: '月球 · 月之暗面', en: 'Moon · Far Side' },
+  { id: 'mars-center', tw: '火星 · 時空管理中心', zh: '火星 · 时空管理中心', en: 'Mars · Spacetime Management Center' },
 ] as const
 
 export type SpecialPlace = (typeof specialPlaces)[number]['id']
 
 const specialPlaceIds = new Set<string>(specialPlaces.map((item) => item.id))
 
-export const specialPlaceName = (id: SpecialPlace, locale: 'zh-CN' | 'en-US'): string =>
-  specialPlaces.find((item) => item.id === id)?.[locale === 'zh-CN' ? 'zh' : 'en'] ?? id
+export const specialPlaceName = (id: SpecialPlace, locale: Locale): string =>
+  specialPlaces.find((item) => item.id === id)?.[locale === 'zh-TW' ? 'tw' : locale === 'zh-CN' ? 'zh' : 'en'] ?? id
 
 export type UserLocation = {
   region: string
@@ -50,11 +52,12 @@ const normalizeCustomPlace = (value: unknown): string | undefined => {
 
 const regions = new Set(regionCodes)
 const regionNames = {
+  'zh-TW': new Intl.DisplayNames(['zh-TW'], { type: 'region' }),
   'zh-CN': new Intl.DisplayNames(['zh-CN'], { type: 'region' }),
   'en-US': new Intl.DisplayNames(['en-US'], { type: 'region' }),
 }
 
-export const getRegionName = (code: string, locale: 'zh-CN' | 'en-US'): string =>
+export const getRegionName = (code: string, locale: Locale): string =>
   regions.has(code)
     ? (regionNameOverrides[locale][code] ?? regionNames[locale].of(code) ?? code)
     : ''

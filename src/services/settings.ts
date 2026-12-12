@@ -1,3 +1,5 @@
+import { jsonSettings } from './jsonSettings.js'
+import { browserLocale, type Locale } from '../i18n/locale.js'
 import { create } from 'zustand'
 import {
   readProviderConfig,
@@ -57,7 +59,7 @@ const initialShareShortlink = (): string => {
 }
 import { isShareExpiry, type ShareExpiry } from './share/expiry.js'
 
-export type Locale = 'zh-CN' | 'en-US'
+export type { Locale } from '../i18n/locale.js'
 
 /** 主题偏好；默认跟随系统 */
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -375,6 +377,7 @@ const initialShareExpiry = (): ShareExpiry => {
 }
 
 const KEYS = {
+  ...jsonSettings,
   apiKey: 'chat-demo:api-key',
   apiProvider: 'chat-demo:api-provider',
   providerConfig: 'chat-demo:provider-config',
@@ -384,7 +387,6 @@ const KEYS = {
   model: 'chat-demo:model',
   streamOutput: 'chat-demo:stream-output',
   locale: 'chat-demo:locale',
-  location: 'chat-demo:location',
   themePreference: 'chat-demo:theme-preference',
   ttsVoice: 'chat-demo:tts-voice',
   thinking: 'chat-demo:thinking',
@@ -407,7 +409,6 @@ const KEYS = {
   crossChatMemory: 'chat-demo:cross-chat-memory',
   crossChatMemoryLimit: 'chat-demo:cross-chat-memory-limit',
   crossChatMemoryScope: 'chat-demo:cross-chat-memory-scope',
-  crossChatMemorySessionIds: 'chat-demo:cross-chat-memory-session-ids',
   autoExtractMemory: 'chat-demo:auto-extract-memory',
   memoryUpdateNotice: 'chat-demo:memory-update-notice',
   memoryExtractEngine: 'chat-demo:memory-extract-engine',
@@ -427,16 +428,11 @@ const KEYS = {
   variantRaceBudget: 'chat-demo:variant-race-budget',
   variantRaceConfirmDismissed: 'chat-demo:variant-race-confirm-dismissed',
   search: 'chat-demo:search',
-  searchPoison: 'chat-demo:search-poison',
   stagedReplyEnabled: 'chat-demo:staged-reply-enabled',
-  customTool: 'chat-demo:custom-injection',
-  attachmentPoison: 'chat-demo:attachment-poison',
   temperature: 'chat-demo:temperature',
   topP: 'chat-demo:top-p',
   frequencyPenalty: 'chat-demo:frequency-penalty',
   presencePenalty: 'chat-demo:presence-penalty',
-  outputRegexes: 'chat-demo:output-regexes',
-  pricingRules: 'chat-demo:pricing-rules',
   agentSubsessionDepth: 'chat-demo:agent-subsession-depth',
   agentSubsessionRounds: 'chat-demo:agent-subsession-rounds',
   agentSessionsEnabled: 'chat-demo:agent-sessions-enabled',
@@ -500,12 +496,9 @@ const KEYS = {
   armorFrameMode: 'chat-demo:armor-frame-mode',
   armorPrefill: 'chat-demo:armor-prefill',
   helmProfile: 'chat-demo:helm-profile',
-  snippets: 'chat-demo:snippets',
-  composerButtons: 'chat-demo:composer-buttons',
   helmLevel: 'chat-demo:helm-level',
   autoTune: 'chat-demo:autotune',
   autoTuneStrategy: 'chat-demo:autotune-strategy',
-  stmModules: 'chat-demo:stm-modules',
   attachmentLimits: 'chat-demo:attachment-limits',
   attachmentMaxMB: 'chat-demo:attachment-max-mb',
   attachmentMaxCount: 'chat-demo:attachment-max-count',
@@ -578,10 +571,10 @@ const initialModel = (): ChatModel => {
 
 const initialLocale = (): Locale => {
   const saved = read(KEYS.locale)
-  if (saved === 'zh-CN' || saved === 'en-US') {
+  if (saved === 'zh-CN' || saved === 'zh-TW' || saved === 'en-US') {
     return saved
   }
-  return isChineseBrowser() ? 'zh-CN' : 'en-US'
+  return browserLocale()
 }
 
 const initialLocation = (): UserLocation | null => {
@@ -2086,7 +2079,7 @@ export const resetSettings = () => {
     officialModel: 'deepseek-flash',
     otherModel: '',
     streamOutput: true,
-    locale: isChineseBrowser() ? 'zh-CN' : 'en-US',
+    locale: browserLocale(),
     themePreference: 'system',
     location: null,
     ttsVoice: 'stella',

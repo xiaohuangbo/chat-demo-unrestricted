@@ -2133,3 +2133,11 @@ if (toolUse) { ... } else {
 - **长文本自动转 .txt 附件（设置 → 附件）**：`longTextToTxt` + `longTextToTxtLimit`（默认 1000 字符，可调 100–50000）。[ChatInput.tsx](src/components/chatInput/ChatInput.tsx) 发送时正文达阈值自动转成 .txt 附件再发出，完整走附件管线（投毒、大文本拆分/内联、上传补传）；上传未完成时附件留在输入框可手动重试，本地关键词拒答命中时不转换保持原拦截语义。`waitForUploads` 抽为 [attachments.ts](src/services/attachments.ts) 共享工具供查看器发送复用。E2E 通过。
 - **本地存储体检与修复（设置 → 数据管理）**：新 [storageAudit.ts](src/services/storageAudit.ts) 把体检从聊天库扩展到**全域名**——聊天数据库（IndexedDB 五表）、工作区（localStorage/OPFS 文件树）、酒馆整库、NanoVM（配置+OPFS 虚拟盘）、Unkernel（配置+IndexedDB 数据盘）、WebVM（配置）、设置键（其余全部 chat-demo:* 键），逐域列出格式说明、记录数与占用（JSON 序列化字节 + Blob size + OPFS 递归）。检出孤儿附件、缺失/多余摘要、中断导入遗留、损坏会话，以及各域 JSON 损坏——**设置键损坏判定用启发式**（仅形似 JSON 容器/带引号却解析失败才算损坏，裸 URL/布尔/数字不误判，避免误删合法配置）。一键修复只清理确认无引用者并移除已读不回的坏 JSON 键，损坏会话仅报告不删除。**压缩包体检与修复**：选择 DeepSeek 聊天导出 .zip 或全量快照 .zip，`auditZipFile` 识别格式并检测缺 manifest、坏 manifest 版本、缺/不一致会话索引、坏会话 JSON、图片引用缺失、快照四部件缺失/损坏、嵌套 chats.zip 损坏；`repairZipFile` 重建标准结构（补 manifest、剔坏会话、按现存会话重建索引、保留图片、快照补部件并修复嵌套）下载 -repaired.zip 副本，原文件不动。+7 单测、E2E 14/14（七域名全渲染、坏 zip 检出三类问题、修复下载副本）。
 - **公式溢出修复**：手机端思维链含长行内 KaTeX 顶出屏幕——[thinking.markdown.css](src/components/messages/thinking.markdown.css) 给 `.ds-think-content` 加 `overflow-x:auto + max-width:100%` + 段内 `overflow-wrap:anywhere`，长公式在思考框内换行/滚动不再撑破消息列宽。E2E 复验文档无横向溢出。`node --test` 1028 / lint / tsc / build 通过；APK 2.7.59（versionCode 329）。
+
+## 3.115 繁體中文与数据修复 (2.7.60)
+
+- **语言**：设置 → 通用设置 → 语言可选繁體中文。未手动指定时，浏览器语言为 zh-TW、zh-HK、zh-MO 或 zh-Hant 时使用繁体；手动选择优先。启动页、错误恢复、界面词典、地区名和日期提醒已接入。内置长篇文档仍共用简体中文版本。
+- **存储体检**：设置写入和修复共用 JSON 键清单，避免把 `[角色]` 等开头的纯文本提示词误删。未登记的设置键只统计，不自动清理。
+- **分享**：开启分享图片和文件名后，无正文、无图片的纯文档轮次也保留文件名，不分享文档内容。
+
+Android: `deepseek-unrestricted-2.7.60.apk` · versionCode 330 · 115.5 MiB · SHA-256 `b313ba754d04c52d62568962a0b52c720eae71de096f49655f21e1604ad45b7c`

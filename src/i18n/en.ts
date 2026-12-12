@@ -3264,6 +3264,9 @@ export const en = {
     'NanoVM gains a PyBot toolchain: a pure-Python rule-based chatbot (~640k lines, no weights). After installing the bundled snapshot, pybot -i chats continuously, while pybot -p and piped input answer one-shot; the interactive session supports /reset and /exit, with ~6–8 s startup and 2–5 s per turn',
   // —— Tavern mode (SillyTavern port, 2.7.45) ——
   changelogV2752Title: 'v2.7.52 · 2026-12',
+  changelogV2760Title: 'v2.7.60 · 2026-12',
+  changelogV2760Locale: 'Added Traditional Chinese, with browser detection and manual selection.',
+  changelogV2760Fix: 'Fixed missing document-only turns in shares and protected plain-text settings during storage repair.',
   changelogV2759Title: 'v2.7.59 \u00b7 2026-12',
   changelogV2759Math:
     'Fixed long inline math in mobile thinking pushing past the screen: inline KaTeX is nowrap so a long formula widened the message column and triggered a page-level horizontal scroll. Added overflow-x:auto + max-width:100% to .ds-think-content and overflow-wrap:anywhere on paragraphs, so long formulas wrap/scroll inside the thinking box; E2E confirms no document-level horizontal overflow (docScrollW = viewport).',
@@ -3813,6 +3816,7 @@ export const en = {
   tavernDiffRestore: 'Restore this item',
   tavernDiffCount: '{count} changes',
   latestReminderLanguage: 'English',
+  settingsLocaleZhTW: '繁體中文',
   settingsLocaleZhCN: 'Simplified Chinese',
   settingsLocaleEnUS: 'English',
   statsWeekTavern: 'Tavern AI: {tokens} tokens · {cost}',

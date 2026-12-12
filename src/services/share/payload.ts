@@ -376,11 +376,11 @@ export const shareTurns = (
       // 开关开启时，附件文件名（含非图片文档）随轮次一起带出——只有名字没有内容
       const names = imagesFor
         ? message.files
-            .map((file) => file.name.trim())
+            .map((file) => file.name.trim().slice(0, SHARE_MAX_FILE_NAME_CHARS))
             .filter(Boolean)
             .slice(0, SHARE_MAX_FILES_PER_TURN)
         : []
-      if (message.content !== '' || images.length > 0) {
+      if (message.content !== '' || images.length > 0 || names.length > 0) {
         turns.push({
           r: 'u',
           x: message.content,

@@ -1,3 +1,5 @@
+import type { Locale } from '../../i18n/locale.js'
+
 /**
  * 压缩摘要的取样与提示词：纯字符串处理，不依赖 DOM 与 store，便于单元测试。
  *
@@ -7,7 +9,7 @@
  * 明确的结束边界，指令必须紧跟在结束边界之后。
  */
 
-export type SummaryLocale = 'zh-CN' | 'en-US'
+export type SummaryLocale = Locale
 
 /** 摘要请求里对话记录的字符上限：一次压缩可能覆盖几百轮，只取样首尾 */
 export const SUMMARY_TRANSCRIPT_LIMIT = 48_000
@@ -19,7 +21,7 @@ const HEAD_SHARE = 0.4
 export type SummaryEntry = { role: 'user' | 'assistant'; text: string }
 
 const labels = (locale: SummaryLocale) =>
-  locale === 'zh-CN'
+  locale.startsWith('zh')
     ? { user: '用户', assistant: '助手', omitted: '……（省略中间的对话）……' }
     : { user: 'User', assistant: 'Assistant', omitted: '... (middle rounds omitted) ...' }
 
@@ -208,7 +210,7 @@ export const buildSummaryRequest = (
     languageHint?: string
   } = {}
 ): { system: string; user: string } => {
-  const zh = locale === 'zh-CN'
+  const zh = locale.startsWith('zh')
   const previous = options.previous?.trim()
   const prefix = previous ? `<previous_summary>\n${previous}\n</previous_summary>\n\n` : ''
   const language = zh ? LANGUAGE_ZH : LANGUAGE_EN

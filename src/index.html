@@ -52,7 +52,7 @@
         "name": "DeepSeek Unrestricted",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any",
-        "inLanguage": ["zh-CN", "en-US"],
+        "inLanguage": ["zh-CN", "zh-TW", "en-US"],
         "description": "浏览器里的 DeepSeek 聊天前端：提示词编排、深度思考、联网搜索、附件、网状记忆与三个浏览器内虚拟机；对话与数据默认只存在本机。",
         "image": "brand_2.jpg",
         "author": { "@type": "Person", "name": "xiaohuangbo" },
@@ -334,12 +334,16 @@
 
         // 提示语跟随应用语言
         var locale = read(LOCALE_KEY)
-        var chinese =
-          locale === 'zh-CN' ||
-          (locale !== 'en-US' && (navigator.language || '').toLowerCase().indexOf('zh') === 0)
-        root.lang = chinese ? 'zh-CN' : 'en-US'
+        var browser = navigator.language || ''
+        if (locale !== 'zh-CN' && locale !== 'zh-TW' && locale !== 'en-US') {
+          locale = /^zh-(?:Hant|TW|HK|MO)(?:-|$)/i.test(browser)
+            ? 'zh-TW' : /^zh(?:-|$)/i.test(browser) ? 'zh-CN' : 'en-US'
+        }
+        root.lang = locale
+        var traditional = locale === 'zh-TW'
+        var chinese = locale !== 'en-US'
         if (hint) {
-          hint.textContent = chinese ? '正在加载界面…' : 'Loading the interface…'
+          hint.textContent = traditional ? '正在載入介面…' : chinese ? '正在加载界面…' : 'Loading the interface…'
         }
 
         // —— 实时加载清单：跟踪所有 <script src>（含运行时注入的异步分块）——
@@ -367,8 +371,8 @@
           }
           var current = pendingOrder.length ? shortName(pendingOrder[pendingOrder.length - 1]) : ''
           filesEl.textContent = current
-            ? (chinese ? '正在加载 ' : 'Loading ') + current + '（' + loadedCount + '/' + totalCount + '）'
-            : (chinese ? '已加载 ' : 'Loaded ') + loadedCount + '/' + totalCount
+            ? (traditional ? '正在載入 ' : chinese ? '正在加载 ' : 'Loading ') + current + '（' + loadedCount + '/' + totalCount + '）'
+            : (traditional ? '已載入 ' : chinese ? '已加载 ' : 'Loaded ') + loadedCount + '/' + totalCount
         }
 
         function watchScript(el) {
@@ -475,14 +479,14 @@
           box.className = 'boot-failed'
           var title = document.createElement('div')
           title.className = 'boot-failed-title'
-          title.textContent = chinese ? '界面没有加载起来' : 'The interface failed to load'
+          title.textContent = traditional ? '無法載入介面' : chinese ? '界面没有加载起来' : 'The interface failed to load'
           var text = document.createElement('p')
           text.className = 'boot-failed-text'
-          text.textContent = String(message || (chinese ? '未知错误' : 'Unknown error'))
+          text.textContent = String(message || (traditional ? '未知錯誤' : chinese ? '未知错误' : 'Unknown error'))
           var button = document.createElement('button')
           button.className = 'boot-retry'
           button.type = 'button'
-          button.textContent = chinese ? '重新加载' : 'Reload'
+          button.textContent = traditional ? '重新載入' : chinese ? '重新加载' : 'Reload'
           button.addEventListener('click', function () {
             location.reload()
           })
@@ -509,7 +513,7 @@
         if (bundle) {
           bundle.addEventListener('error', function () {
             fail(
-              (chinese ? '主程序加载失败：' : 'The app bundle failed to load: ') +
+              (traditional ? '主程式載入失敗：' : chinese ? '主程序加载失败：' : 'The app bundle failed to load: ') +
                 (bundle.getAttribute('src') || '')
             )
           })
@@ -520,7 +524,7 @@
           if (event && event.target && event.target !== window && event.target.tagName) {
             return
           }
-          fail((event && event.message) || (chinese ? '脚本加载失败' : 'Scripts failed to load'))
+          fail((event && event.message) || (traditional ? '指令碼載入失敗' : chinese ? '脚本加载失败' : 'Scripts failed to load'))
         })
 
         // 兜底：12 秒还没渲染出来就提示可以刷新（不判定失败，慢网络仍可能成功）
@@ -528,7 +532,7 @@
           if (done || !hint) {
             return
           }
-          hint.textContent = chinese
+          hint.textContent = traditional ? '仍在載入，網路較慢時可以重新整理頁面' : chinese
             ? '仍在加载，网络较慢时可以刷新页面'
             : 'Still loading — reload if the network is slow'
         }, 12000)

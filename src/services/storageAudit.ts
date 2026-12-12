@@ -1,3 +1,4 @@
+import { jsonSettingKeys } from './jsonSettings.js'
 /**
  * 本地存储体检与修复（2.7.59 扩展）：在聊天数据库之外，覆盖工作区、酒馆、
  * NanoVM / Unkernel / WebVM 与设置键，并支持检测 / 修复 DeepSeek 聊天导出 ZIP
@@ -130,6 +131,9 @@ const listUnkernelDbs = async (): Promise<string[]> => {
 export const isLikelyCorruptJson = (value: string): boolean =>
   value !== '' && /^[[{"]/.test(value) && !parseJson(value).ok
 
+export const isCorruptSetting = (key: string, value: string): boolean =>
+  jsonSettingKeys.has(key) && !parseJson(value).ok
+
 const SETTINGS_PREFIX = 'chat-demo:'
 const NAMED_KEYS = new Set([
   'chat-demo:workspace',
@@ -253,9 +257,7 @@ export const auditStorageDomains = async (): Promise<DomainReport> => {
       const value = ls.getItem(key) ?? ''
       settingsCount += 1
       settingsBytes += byteLen(key) + byteLen(value)
-      // 设置键存储格式不统一（布尔 / 数字 / 裸 URL / JSON 混用），
-      // 只有「形似 JSON 容器或带引号字符串」却解析失败的才算损坏，避免把合法裸串误判
-      if (isLikelyCorruptJson(value)) {
+      if (isCorruptSetting(key, value)) {
         settingsCorrupt += 1
       }
     }
@@ -311,7 +313,7 @@ export const repairStorageDomains = async (
       continue
     }
     const value = ls.getItem(key)
-    if (value !== null && isLikelyCorruptJson(value)) {
+    if (value !== null && isCorruptSetting(key, value)) {
       ls.removeItem(key)
       clearedKeys.push(key)
     }

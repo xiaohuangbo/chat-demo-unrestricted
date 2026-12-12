@@ -1,5 +1,6 @@
 import { useSettings } from '../services/settings.js'
 import { en } from './en.js'
+import { zhTW } from './zhTW.js'
 import { zh } from './zh.js'
 
 export type TranslationKey = keyof typeof zh
@@ -27,6 +28,7 @@ const createTranslate =
 
 const translators = {
   'zh-CN': createTranslate(zh),
+  'zh-TW': createTranslate(zhTW),
   'en-US': createTranslate(en),
 }
 

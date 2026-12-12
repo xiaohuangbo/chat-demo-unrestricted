@@ -210,7 +210,7 @@ export const ensurePromptPresetsMigrated = () => {
   }
   const state = usePromptPresets.getState()
   const settings = useSettings.getState()
-  const zh = settings.locale === 'zh-CN'
+  const zh = settings.locale.startsWith('zh')
   if (
     state.system.length === 0 &&
     settings.systemPrompt !== null &&

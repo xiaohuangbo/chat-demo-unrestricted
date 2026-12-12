@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n/locale.js'
+
 export const provinceNames: Record<string, string> = {
   '110000': '北京市',
   '120000': '天津市',
@@ -438,7 +440,8 @@ export const regionCodes: string[] =
 /**
  * 港澳台地区选项使用固定的中英文名称。
  */
-export const regionNameOverrides: Record<'zh-CN' | 'en-US', Record<string, string>> = {
+export const regionNameOverrides: Record<Locale, Record<string, string>> = {
+  'zh-TW': { TW: '中國臺灣', HK: '中國香港', MO: '中國澳門' },
   'zh-CN': {
     TW: '中国台湾',
     HK: '中国香港',
