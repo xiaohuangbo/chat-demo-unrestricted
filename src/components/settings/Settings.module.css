@@ -1686,3 +1686,19 @@
   line-height: 18px;
   color: var(--dsw-alias-label-secondary);
 }
+
+.auditIssueTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.auditIssueTag {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: var(--dsw-alias-specific-warning-bg, rgba(255, 149, 0, 0.14));
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+}

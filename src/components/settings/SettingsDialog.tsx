@@ -36,7 +36,15 @@ import {
   mergeHistory,
   type ImportProgress,
 } from '../../services/chat/backup.js'
-import { auditStorage, repairStorage, type StorageAudit } from '../../services/chat/db.js'
+import {
+  auditStorageDomains,
+  repairStorageDomains,
+  auditZipFile,
+  repairZipFile,
+  type DomainReport,
+  type DomainAudit,
+  type ZipAudit,
+} from '../../services/storageAudit.js'
 import { formatBytes } from '../../services/unkernel/files.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { modelLabel } from '../../services/api/models.js'
@@ -4345,23 +4353,57 @@ const BackupSnapshotSection = ({ disabled }: { disabled: boolean }) => {
   )
 }
 
-const STORE_SCHEMA_KEYS: Record<
-  'sessions' | 'sessionSummaries' | 'files' | 'sessionsStaging' | 'filesStaging',
-  TranslationKey
-> = {
-  sessions: 'storageAuditSchemaSessions',
-  sessionSummaries: 'storageAuditSchemaSummaries',
-  files: 'storageAuditSchemaFiles',
-  sessionsStaging: 'storageAuditSchemaStagingSessions',
-  filesStaging: 'storageAuditSchemaStagingFiles',
+const DOMAIN_LABEL_KEYS: Record<DomainAudit['id'], TranslationKey> = {
+  'chat-db': 'storageDomainChatDb',
+  workspace: 'storageDomainWorkspace',
+  tavern: 'storageDomainTavern',
+  nanovm: 'storageDomainNanovm',
+  unkernel: 'storageDomainUnkernel',
+  webvm: 'storageDomainWebvm',
+  settings: 'storageDomainSettings',
 }
 
-/** 本地存储体检与修复（2.7.59）：逐表列出格式 / 记录数 / 占用，检出孤儿与遗留并可一键修复 */
+const DOMAIN_DESC_KEYS: Record<DomainAudit['id'], TranslationKey> = {
+  'chat-db': 'storageDomainChatDbDesc',
+  workspace: 'storageDomainWorkspaceDesc',
+  tavern: 'storageDomainTavernDesc',
+  nanovm: 'storageDomainNanovmDesc',
+  unkernel: 'storageDomainUnkernelDesc',
+  webvm: 'storageDomainWebvmDesc',
+  settings: 'storageDomainSettingsDesc',
+}
+
+const ISSUE_CODE_KEYS: Record<string, TranslationKey> = {
+  'corrupt-json': 'storageIssueCorruptJson',
+  'opfs-unavailable': 'storageIssueOpfsUnavailable',
+  'orphan-opfs': 'storageIssueChatAnomaly',
+  'missing-key': 'storageIssueMissingKey',
+}
+
+const ZIP_ISSUE_CODE_KEYS: Record<string, TranslationKey> = {
+  unreadable: 'zipIssueUnreadable',
+  'missing-manifest': 'zipIssueMissingManifest',
+  'bad-manifest-version': 'zipIssueBadManifest',
+  'missing-index': 'zipIssueMissingIndex',
+  'index-mismatch': 'zipIssueIndexMismatch',
+  'corrupt-session': 'zipIssueCorruptSession',
+  'missing-image': 'zipIssueMissingImage',
+  'missing-part': 'zipIssueMissingPart',
+  'corrupt-part': 'zipIssueCorruptPart',
+  'nested-corrupt': 'zipIssueNestedCorrupt',
+}
+
+/** 本地存储体检与修复（2.7.59 扩展）：聊天库 + 工作区 + 酒馆 + 三 VM + 设置逐域统计，另支持聊天导出 / 快照 ZIP 检测修复 */
 const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
   const t = useTranslate()
-  const [audit, setAudit] = useState<StorageAudit | null>(null)
+  const [report, setReport] = useState<DomainReport | null>(null)
   const [busy, setBusy] = useState<'' | 'audit' | 'repair'>('')
   const [status, setStatus] = useState<Status>(null)
+  const zipInputRef = useRef<HTMLInputElement>(null)
+  const [zipFile, setZipFile] = useState<File | null>(null)
+  const [zipAudit, setZipAudit] = useState<{ name: string; audit: ZipAudit } | null>(null)
+  const [zipBusy, setZipBusy] = useState(false)
+  const [zipStatus, setZipStatus] = useState<Status>(null)
 
   const runAudit = async () => {
     if (busy) {
@@ -4370,7 +4412,7 @@ const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
     setBusy('audit')
     setStatus(null)
     try {
-      setAudit(await auditStorage())
+      setReport(await auditStorageDomains())
     } catch {
       setStatus({ key: 'storageAuditFailed', error: true })
     } finally {
@@ -4379,20 +4421,20 @@ const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
   }
 
   const runRepair = async () => {
-    if (!audit || busy) {
+    if (!report || busy) {
       return
     }
     setBusy('repair')
     try {
-      const result = await repairStorage(audit)
-      setAudit(await auditStorage())
+      const result = await repairStorageDomains(report)
+      setReport(await auditStorageDomains())
       setStatus({
         key: 'storageRepairDone',
         params: {
-          files: result.removedFiles,
-          summaries: result.removedSummaries,
-          rebuilt: result.rebuiltSummaries,
-          staging: result.clearedStaging,
+          files: result.chatDb.removedFiles,
+          summaries: result.chatDb.removedSummaries,
+          rebuilt: result.chatDb.rebuiltSummaries,
+          staging: result.chatDb.clearedStaging,
         },
       })
     } catch {
@@ -4402,11 +4444,48 @@ const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
     }
   }
 
-  const issueCount = audit
-    ? audit.orphanFileIds.length +
-      audit.orphanSummaryIds.length +
-      audit.missingSummaryIds.length +
-      audit.stagingLeftover
+  const onZipPicked = async (file: File | null) => {
+    if (!file) {
+      return
+    }
+    setZipBusy(true)
+    setZipStatus(null)
+    try {
+      setZipFile(file)
+      setZipAudit({ name: file.name, audit: await auditZipFile(file) })
+    } catch {
+      setZipStatus({ key: 'zipAuditFailed', error: true })
+      setZipAudit(null)
+    } finally {
+      setZipBusy(false)
+    }
+  }
+
+  const onZipRepair = async (file: File) => {
+    setZipBusy(true)
+    setZipStatus(null)
+    try {
+      const result = await repairZipFile(file)
+      if (!result) {
+        setZipStatus({ key: 'zipRepairUnfixable', error: true })
+        return
+      }
+      const url = URL.createObjectURL(result.blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = result.name
+      anchor.click()
+      setTimeout(() => URL.revokeObjectURL(url), 4000)
+      setZipStatus({ key: 'zipRepairDone' })
+    } catch {
+      setZipStatus({ key: 'zipRepairFailed', error: true })
+    } finally {
+      setZipBusy(false)
+    }
+  }
+
+  const totalRepairable = report
+    ? report.domains.reduce((sum, domain) => sum + domain.repairable, 0)
     : 0
 
   return (
@@ -4428,7 +4507,7 @@ const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
           </Button>
         }
       />
-      {audit ? (
+      {report ? (
         <div className={styles.auditCard} data-storage-audit>
           <table className={styles.auditTable}>
             <thead>
@@ -4439,49 +4518,147 @@ const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
               </tr>
             </thead>
             <tbody>
-              {audit.stores.map((store) => (
-                <tr key={store.name}>
+              {report.domains.map((domain) => (
+                <tr key={domain.id}>
                   <td>
-                    <div className={styles.auditStoreName}>{store.name}</div>
-                    <div className={styles.auditSchema}>{t(STORE_SCHEMA_KEYS[store.name])}</div>
+                    <div className={styles.auditStoreName}>{t(DOMAIN_LABEL_KEYS[domain.id])}</div>
+                    <div className={styles.auditSchema}>{t(DOMAIN_DESC_KEYS[domain.id])}</div>
+                    {domain.issues.length > 0 ? (
+                      <div className={styles.auditIssueTags}>
+                        {domain.issues.map((issue) => (
+                          <span key={issue.code} className={styles.auditIssueTag}>
+                            {t(ISSUE_CODE_KEYS[issue.code] ?? 'storageIssueChatAnomaly', {
+                              count: issue.count,
+                            })}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </td>
-                  <td className={styles.auditNum}>{store.count}</td>
-                  <td className={styles.auditNum}>{formatBytes(store.bytes)}</td>
+                  <td className={styles.auditNum}>{domain.count}</td>
+                  <td className={styles.auditNum}>{formatBytes(domain.bytes)}</td>
                 </tr>
               ))}
               <tr className={styles.auditTotal}>
                 <td>{t('storageAuditTotal')}</td>
                 <td className={styles.auditNum}>
-                  {audit.stores.reduce((sum, store) => sum + store.count, 0)}
+                  {report.domains.reduce((sum, domain) => sum + domain.count, 0)}
                 </td>
-                <td className={styles.auditNum}>{formatBytes(audit.totalBytes)}</td>
+                <td className={styles.auditNum}>{formatBytes(report.totalBytes)}</td>
               </tr>
             </tbody>
           </table>
           <div className={styles.auditIssues} data-storage-issues>
             <div>
-              {t('storageAuditOrphanFiles', { count: audit.orphanFileIds.length })}
-              {audit.invalidSessionIds.length
-                ? t('storageAuditInvalidSessions', { count: audit.invalidSessionIds.length })
+              {t('storageAuditOrphanFiles', { count: report.chatDb.orphanFileIds.length })}
+              {report.chatDb.invalidSessionIds.length
+                ? t('storageAuditInvalidSessions', { count: report.chatDb.invalidSessionIds.length })
                 : ''}
             </div>
-            <div>{t('storageAuditOrphanSummaries', { count: audit.orphanSummaryIds.length })}</div>
-            <div>{t('storageAuditMissingSummaries', { count: audit.missingSummaryIds.length })}</div>
-            <div>{t('storageAuditStaging', { count: audit.stagingLeftover })}</div>
+            <div>{t('storageAuditOrphanSummaries', { count: report.chatDb.orphanSummaryIds.length })}</div>
+            <div>{t('storageAuditMissingSummaries', { count: report.chatDb.missingSummaryIds.length })}</div>
+            <div>{t('storageAuditStaging', { count: report.chatDb.stagingLeftover })}</div>
           </div>
           <div className={styles.connectorActions}>
             <Button
-              variant={issueCount > 0 ? 'primary' : 'outlined'}
+              variant={totalRepairable > 0 ? 'primary' : 'outlined'}
               size="m"
               className={styles.cellButton}
-              disabled={disabled || busy !== '' || issueCount === 0}
+              disabled={disabled || busy !== '' || totalRepairable === 0}
               onClick={() => void runRepair()}
             >
               {busy === 'repair' ? t('storageRepairBusy') : t('storageRepairRun')}
             </Button>
           </div>
-          {issueCount === 0 ? (
+          {totalRepairable === 0 ? (
             <p className={styles.providerHint}>{t('storageAuditHealthy')}</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* ZIP 体检与修复 */}
+      <SettingCell
+        label={t('zipAuditLabel')}
+        description={t('zipAuditDescription')}
+        status={zipStatus}
+        action={
+          <>
+            <Button
+              variant="outlined"
+              size="m"
+              className={styles.cellButton}
+              disabled={disabled || zipBusy}
+              onClick={() => zipInputRef.current?.click()}
+            >
+              {zipBusy ? t('zipAuditBusy') : t('zipAuditRun')}
+            </Button>
+            <input
+              ref={zipInputRef}
+              type="file"
+              accept=".zip,application/zip,application/x-zip-compressed"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ''
+                if (file) {
+                  void onZipPicked(file)
+                }
+              }}
+            />
+          </>
+        }
+      />
+      {zipAudit ? (
+        <div className={styles.auditCard} data-zip-audit>
+          <div className={styles.auditStoreName}>{zipAudit.name}</div>
+          <div className={styles.auditSchema}>
+            {t(
+              zipAudit.audit.format === 'snapshot'
+                ? 'zipFormatSnapshot'
+                : zipAudit.audit.format === 'chat-export'
+                  ? 'zipFormatChatExport'
+                  : 'zipFormatUnknown'
+            )}
+            {' · '}
+            {t('zipAuditStats', {
+              entries: zipAudit.audit.entries,
+              sessions: zipAudit.audit.sessionCount,
+              images: zipAudit.audit.imageCount,
+              size: formatBytes(zipAudit.audit.bytes),
+            })}
+          </div>
+          {zipAudit.audit.issues.length === 0 ? (
+            <p className={styles.providerHint}>{t('zipAuditClean')}</p>
+          ) : (
+            <div className={styles.auditIssues} data-zip-issues>
+              {zipAudit.audit.issues.map((issue, index) => (
+                <div key={`${issue.code}-${index}`}>
+                  {t(ZIP_ISSUE_CODE_KEYS[issue.code] ?? 'zipIssueUnreadable', {
+                    count: issue.count ?? 1,
+                  })}
+                  {issue.detail ? `（${issue.detail}）` : ''}
+                </div>
+              ))}
+            </div>
+          )}
+          {zipAudit.audit.repairable ? (
+            <div className={styles.connectorActions}>
+              <Button
+                variant="primary"
+                size="m"
+                className={styles.cellButton}
+                disabled={disabled || zipBusy}
+                onClick={async () => {
+                  if (zipFile) {
+                    await onZipRepair(zipFile)
+                  } else {
+                    setZipStatus({ key: 'zipRepairPickAgain', error: true })
+                  }
+                }}
+              >
+                {t('zipRepairRun')}
+              </Button>
+            </div>
           ) : null}
         </div>
       ) : null}
