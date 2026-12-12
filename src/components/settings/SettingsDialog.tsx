@@ -35,9 +35,13 @@ import {
   exportHistory,
   importHistory,
   mergeHistory,
-  type ImportOptions,
   type ImportProgress,
 } from '../../services/chat/backup.js'
+import {
+  defaultImportOptions,
+  toImportOptions,
+  type ImportOptionState,
+} from './importOptions.js'
 import {
   auditStorageDomains,
   repairStorageDomains,
@@ -4005,23 +4009,25 @@ const ImportConfirm = ({
 
         <div className={styles.importOption}>
           <Switch
-            checked={options.currentBranchOnly}
-            onChange={(currentBranchOnly) => setOptions({ currentBranchOnly })}
-            label={t('historyImportBranchesLabel')}
+            checked={options.importAllBranches}
+            onChange={(importAllBranches) => setOptions({ importAllBranches })}
+            label={`${t('historyImportBranchesLabel')}：${t(
+              options.importAllBranches ? 'historyImportBranchesAll' : 'historyImportBranchesCurrent'
+            )}`}
           />
           <div className={styles.importOptionText}>
             <div className={styles.importOptionLabel}>{t('historyImportBranchesLabel')}</div>
             <div className={styles.importOptionHint}>
               {t(
-                options.currentBranchOnly
-                  ? 'historyImportBranchesCurrent'
-                  : 'historyImportBranchesAll'
+                options.importAllBranches
+                  ? 'historyImportBranchesAll'
+                  : 'historyImportBranchesCurrent'
               )}
               {' · '}
               {t(
-                options.currentBranchOnly
-                  ? 'historyImportBranchesCurrentHint'
-                  : 'historyImportBranchesAllHint'
+                options.importAllBranches
+                  ? 'historyImportBranchesAllHint'
+                  : 'historyImportBranchesCurrentHint'
               )}
             </div>
           </div>
@@ -4157,20 +4163,6 @@ const SettingCell = ({
   )
 }
 
-/** 导入确认框里的三个选项；两项数字留空（null）表示不限制。 */
-type ImportOptionState = {
-  /** false = 导入全部分支（默认）；true = 只导入当前显示的分支 */
-  currentBranchOnly: boolean
-  maxSessions: number | null
-  maxMessages: number | null
-}
-
-const defaultImportOptions = (): ImportOptionState => ({
-  currentBranchOnly: false,
-  maxSessions: null,
-  maxMessages: null,
-})
-
 /** 选文件后先提示；确认后才检查文件并执行导入。merge 只追加更新绝不删旧档，replace 全量覆盖。 */
 const useHistoryImport = (mode: 'merge' | 'replace') => {
   const [file, setFile] = useState<File | null>(null)
@@ -4178,7 +4170,7 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
   const [status, setStatus] = useState<Status>(null)
   /** 导入进度：已处理条目 / 总条目与已写入暂存的会话数 */
   const [progress, setProgress] = useState<ImportProgress | null>(null)
-  /** 导入选项：每次选文件时重置为默认，不沿用上一次的选择 */
+  /** 导入选项：每次选文件时重置为默认（导入全部分支、全部对话、不限消息数） */
   const [options, setOptions] = useState<ImportOptionState>(defaultImportOptions)
   const importing = useRef(false)
 
@@ -4192,11 +4184,7 @@ const useHistoryImport = (mode: 'merge' | 'replace') => {
     setStatus(null)
     setProgress({ done: 0, total: 0 })
     try {
-      const importOptions: ImportOptions = {
-        branches: options.currentBranchOnly ? 'current' : 'all',
-        ...(options.maxSessions === null ? {} : { maxSessions: options.maxSessions }),
-        ...(options.maxMessages === null ? {} : { maxMessages: options.maxMessages }),
-      }
+      const importOptions = toImportOptions(options)
       // 「只导入最近 N 个」略过了对话时，在结果后追加一句；没略过则为空串。
       const skippedText = (count: number): string =>
         count > 0 ? translate('historyImportSkipped', { count }) : ''
