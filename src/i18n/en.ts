@@ -986,6 +986,24 @@ export const en = {
   memoryBankTagExpansionLabel: 'Tag linking & graph expansion',
   memoryBankTagExpansionDesc:
     'When on, memory nodes sharing tags are linked automatically (at most 3 links per node) and a matched node expands to its tag neighbours during search; when off only vector-derived edges are traversed.',
+  crossChatSectionTitle: 'Cross-chat memory',
+  crossChatMemoryHeader: 'Memories from the user\'s other past conversations (reference them only when genuinely relevant to the current question; cite directly if the user asks about what was discussed before, otherwise ignore):',
+  crossChatMemoryItemTitle: 'Chat "{title}" ({time})',
+  crossChatMemoryUser: 'User: ',
+  crossChatMemoryAssistant: 'Assistant: ',
+  crossChatMemoryLabel: 'Cross-chat memory (reference past chats)',
+  crossChatMemoryDesc: 'When on, each turn retrieves relevant content from your other past chats and injects it, so the model remembers what you discussed before; adds some context and token cost.',
+  crossChatScopeLabel: 'Cross-chat memory scope',
+  crossChatScopeDesc: 'Auto-search ranks all past chats by relevance; selected chats only share memory among the ones you tick.',
+  crossChatScopeAll: 'Auto-search all',
+  crossChatScopeSelected: 'Selected chats',
+  crossChatLimitLabel: 'Max chats to inject',
+  crossChatLimitDesc: 'How many past chats to draw memory from each turn (1-10).',
+  crossChatLinkedTitle: 'Shared chats ({count} selected)',
+  crossChatLinkedClear: 'Clear',
+  crossChatLinkedFilterPlaceholder: 'Filter chats by title\u2026',
+  crossChatLinkedEmpty: 'No chats to share yet - have a few conversations first.',
+  crossChatLinkedNone: 'No chats selected: cross-chat memory stays off until you tick the chats to share below.',
   memoryBankLimitLabel: 'Results to inject',
   memoryBankThresholdLabel: 'Relevance threshold',
   memoryBankDimensionLabel: 'Vector dimension',
@@ -1038,6 +1056,8 @@ export const en = {
   conversationFollowingTitlesDesc:
     'Off by default. Writes a session’s title from all visible user messages and updates it when the main topic or task changes, instead of only from the first message. Sends a lightweight title check on new prompts; manually renamed titles are never overwritten.',
   thinkingAutoCollapseLabel: 'Auto-collapse thinking',
+  collapseThinkingLabel: 'Collapse thinking by default',
+  collapseThinkingDesc: 'When on, the model\'s thinking is collapsed by default (even while streaming); tap the "Thought" title to expand it anytime',
   thinkingAutoCollapseDesc:
     'When on, the reasoning collapses once a reply finishes, leaving only the “Thought for N seconds” title (click it to expand); older replies start collapsed too, while a reply that is still generating stays open. Display only — requests are unchanged.',
   dailyUsageSection: 'Daily usage and alerts',
@@ -1365,6 +1385,31 @@ export const en = {
   exportAllLabel: 'Export all chats',
   historyExportDescription:
     'Includes all chat history and locally stored images. Other attachments retain file details only. Your API Key is not included.',
+  storageAuditTitle: 'Local storage check & repair',
+  storageAuditLabel: 'Database health check',
+  storageAuditDescription: 'Reports each IndexedDB store\'s format, record count and footprint, detects orphan attachments, missing/duplicate summaries and interrupted-import leftovers, and repairs them in one tap (only provably unreferenced data is deleted; corrupt chats are reported, never removed).',
+  storageAuditRun: 'Run check',
+  storageAuditBusy: 'Checking\u2026',
+  storageAuditFailed: 'Check failed, please retry',
+  storageAuditColStore: 'Store / format',
+  storageAuditColCount: 'Records',
+  storageAuditColSize: 'Size',
+  storageAuditTotal: 'Total',
+  storageAuditSchemaSessions: 'Full chats: message tree, role bindings, compression, pin/archive',
+  storageAuditSchemaSummaries: 'List rows: title, times, message count, attachment id index',
+  storageAuditSchemaFiles: 'Attachment originals: id \u2192 Blob (images / documents)',
+  storageAuditSchemaStagingSessions: 'Import staging chats: buffer before the replace commit',
+  storageAuditSchemaStagingFiles: 'Import staging files: original buffer before commit',
+  storageAuditOrphanFiles: 'Orphan attachments (unreferenced): {count}',
+  storageAuditOrphanSummaries: 'Extra summaries (no chat): {count}',
+  storageAuditMissingSummaries: 'Missing summaries (hidden from list, detail intact): {count}',
+  storageAuditInvalidSessions: 'Corrupt chats (reported only, never deleted): {count}',
+  storageAuditStaging: 'Interrupted-import leftovers: {count}',
+  storageAuditHealthy: 'Nothing to repair - storage structure is healthy.',
+  storageRepairRun: 'Repair now',
+  storageRepairBusy: 'Repairing\u2026',
+  storageRepairFailed: 'Repair failed, please retry',
+  storageRepairDone: 'Repair done: {files} attachments, {summaries} extra summaries removed, {rebuilt} summaries rebuilt, {staging} staging cleared',
   importAllLabel: 'Import all data',
   importAllDescription:
     'Restores every setting, the tavern library, memory cards, roles, chat history and workspace from a full-snapshot ZIP (same formats and validation as the standalone importers; API keys absent from the snapshot keep their local values).',
@@ -2011,6 +2056,15 @@ export const en = {
     'Attachment limits are off; uploads succeed only if the server accepts them.',
   largeInputExtensionsOff:
     'This turn exceeds 32768 tokens of user input, so server tools, the safety check and the title request are dropped to read the attachments through the 1M context instead.',
+  attachmentsLongTextToTxtSection: 'Long text to attachment',
+  attachmentsLongTextToTxt: 'Auto-convert long text to a .txt attachment',
+  attachmentsLongTextToTxtDescription: 'On send, if the message body reaches the threshold it is turned into a .txt attachment (body cleared) - ideal for huge pastes that should not clutter the bubble and let the model read them as a file.',
+  attachmentsLongTextToTxtLimit: 'Trigger threshold (characters)',
+  attachmentsLongTextToTxtLimitDescription: 'Bodies reaching this many characters become an attachment (default 1000, range 100-50000).',
+  attachmentsLongTextToTxtHint: 'The generated .txt runs the full attachment pipeline: poison, large-text splitting / inlining, upload and re-upload all apply as usual; if the upload has not finished, the attachment stays in the input for a manual retry.',
+  longTextToTxtTimeout: 'Attachment upload timed out - kept in the input, retry sending directly',
+  longTextToTxtFailed: 'Attachment upload failed - kept in the input, retry sending directly',
+  longTextToTxtBlocked: 'Cannot send right now - the long text is kept as an attachment in the input',
   attachmentsLargeText: 'Handle large text attachments',
   attachmentsLargeTextDescription:
     'When on, plain-text attachments (txt / md / csv / json / code) above 32768 tokens are split at pick time instead of being uploaded as-is, so the server no longer rejects them for being too large.',
@@ -3167,6 +3221,19 @@ export const en = {
     'NanoVM gains a PyBot toolchain: a pure-Python rule-based chatbot (~640k lines, no weights). After installing the bundled snapshot, pybot -i chats continuously, while pybot -p and piped input answer one-shot; the interactive session supports /reset and /exit, with ~6–8 s startup and 2–5 s per turn',
   // —— Tavern mode (SillyTavern port, 2.7.45) ——
   changelogV2752Title: 'v2.7.52 · 2026-12',
+  changelogV2759Title: 'v2.7.59 \u00b7 2026-12',
+  changelogV2759Math:
+    'Fixed long inline math in mobile thinking pushing past the screen: inline KaTeX is nowrap so a long formula widened the message column and triggered a page-level horizontal scroll. Added overflow-x:auto + max-width:100% to .ds-think-content and overflow-wrap:anywhere on paragraphs, so long formulas wrap/scroll inside the thinking box; E2E confirms no document-level horizontal overflow (docScrollW = viewport).',
+  changelogV2759ShareFile:
+    'The share-images toggle now also lists file names: with "Include sent images in shares" on, user turns attach the names of every sent file (names only, never contents, up to 8, each truncated to 120 chars) alongside the images, shown as clip badges above the bubble. normalizeTurn filters non-strings/blanks and truncates, with a full round-trip. share +2 unit tests, E2E 5/5 (image and PDF name both render).',
+  changelogV2759Collapse:
+    'Ported DeepChat\'s "Collapse thinking by default": a new toggle under Settings > General > Reply display keeps the model\'s thinking collapsed by default (even while streaming); tap the "Thought" title to expand. Independent from the existing "Auto-collapse thinking" (collapse after generation), and it never overrides a manual expansion.',
+  changelogV2759CrossChat:
+    'Ported DeepChat\'s cross-chat memory (Settings > Memory): each turn retrieves relevant snippets from other past chats so the model remembers prior discussions. Scope is either "Auto-search all" (IDF-weighted relevance with recall-intent gating and a recency fallback) or "Selected chats" (share memory among the ones you tick). New crossChatMemory.ts (tokenize/index/score/format, pure and unit-testable); the UI avoids DeepChat\'s display bugs - the shared list is capped at 260px with internal scroll (never bursts the page with many chats), long titles ellipsize, scope pills wrap, the filter input uses box-sizing, and empty/no-selection notices are present. +4 unit tests, E2E 6/6.',
+  changelogV2759LongTxt:
+    'Added "Auto-convert long text to a .txt attachment" under Settings > Attachments: on send, a body reaching the threshold (default 1000 chars, range 100-50000) becomes a .txt attachment and sends through the full attachment pipeline - poison, large-text splitting/inlining, upload and re-upload all apply; if the upload has not finished the attachment stays in the input for a manual retry, and a local refusal-keyword hit skips conversion to keep the original blocking semantics. waitForUploads is now a shared helper reused by the image viewer send. E2E passes (1200 chars become an attachment, the bubble no longer balloons).',
+  changelogV2759Audit:
+    'Added "Local storage check & repair" under Settings > Data: lists each of the five IndexedDB stores (sessions/sessionSummaries/files/sessionsStaging/filesStaging) with a format description, record count and footprint, detects orphan attachments, missing/duplicate summaries, interrupted-import leftovers and corrupt chats, and repairs them in one tap (only provably unreferenced data is deleted; corrupt chats are reported, never removed). E2E passes (table renders, repair button present).',
   changelogV2758Title: 'v2.7.58 \u00b7 2026-12',
   changelogV2758Issue21:
     'Follow-up to issue #21 (ApofisDark): archived chats lost their status after a snapshot/history ZIP restore and all returned to the main list, because the archive format hardcoded pinned:false and never serialized archived. Fix: the exporter now writes the real pinned value and a new local extension field archived; the reader restores both leniently (official exports with false or a missing field fall back to un-pinned/un-archived, non-boolean junk is ignored), so the "View archive" grouping and pins survive a restore. backup-compression suite +2 (flag round-trip, official fallback).',
@@ -3729,7 +3796,7 @@ export const en = {
     'When on, shares include the assistant chain of thought (legacy behavior); when off, new shares strip it and the viewer no longer shows the thinking section — older links keep working, and local chat is unaffected.',
   telemetryShareImagesLabel: 'Include sent images in shares',
   telemetryShareImagesDesc:
-    'When on, new shares attach the images you sent in user turns (downscaled to 1280 on the long edge, JPEG, up to 16 images). When off, only text is shared and no images leave the device. Originals always stay in local IndexedDB.',
+    'When on, new shares attach the images you sent in user turns (downscaled to 1280 on the long edge, JPEG, up to 16 images) and automatically list the file names of every sent attachment (names only, never contents). When off, only text is shared and no images or file names leave the device. Originals always stay in local IndexedDB.',
   // ===== 2.7.48 req 4: auto prune =====
   settingsAutoPrune: 'Auto-prune',
   settingsAutoPruneDesc:

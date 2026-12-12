@@ -189,6 +189,47 @@ type UploadState = { tasks: Record<string, UploadTask> }
 
 export const useUploads = create<UploadState>(() => ({ tasks: {} }))
 
+/**
+ * 等待一批附件的上传任务收敛：全部 done → 'done'；任一 error → 'error'；超时 → 'timeout'。
+ * 供「图片查看器发送」「长文本自动转 .txt 附件发送」等先传后发的链路复用。
+ */
+export const waitForUploads = (
+  ids: string[],
+  timeoutMs = 30_000
+): Promise<'done' | 'error' | 'timeout'> =>
+  new Promise((resolve) => {
+    if (ids.length === 0) {
+      resolve('done')
+      return
+    }
+    let settled = false
+    let unsubscribe: (() => void) | null = null
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const finish = (result: 'done' | 'error' | 'timeout') => {
+      if (settled) {
+        return
+      }
+      settled = true
+      unsubscribe?.()
+      if (timer !== null) {
+        clearTimeout(timer)
+      }
+      resolve(result)
+    }
+    const check = () => {
+      const tasks = useUploads.getState().tasks
+      const statuses = ids.map((id) => tasks[id]?.status)
+      if (statuses.some((status) => status === 'error')) {
+        finish('error')
+      } else if (statuses.every((status) => status === 'done')) {
+        finish('done')
+      }
+    }
+    unsubscribe = useUploads.subscribe(check)
+    timer = setTimeout(() => finish('timeout'), timeoutMs)
+    check()
+  })
+
 const setTask = (id: string, task: UploadTask | null) =>
   useUploads.setState((state) => ({
     tasks: task

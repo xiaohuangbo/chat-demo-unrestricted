@@ -899,6 +899,24 @@ export const zh = {
   memoryBankTagExpansionLabel: '标签关联与图扩展',
   memoryBankTagExpansionDesc:
     '开启后共享标签的记忆节点自动连边（每个节点最多 3 条），检索命中一个节点时按标签把相关记忆一起扩散进来；关闭时只走向量自动连的边。',
+  crossChatSectionTitle: '跨对话记忆',
+  crossChatMemoryHeader: '以下是用户过往其他对话中的记忆记录（仅在确实与当前问题相关时结合参考；若用户询问过往聊过的内容可直接引用，若不相关则忽略）：',
+  crossChatMemoryItemTitle: '对话《{title}》（{time}）',
+  crossChatMemoryUser: '用户：',
+  crossChatMemoryAssistant: '助手：',
+  crossChatMemoryLabel: '跨对话记忆（参考过往对话）',
+  crossChatMemoryDesc: '开启后每轮会从你其它历史对话里检索相关内容注入，让模型记得以前聊过什么；会增加少量上下文与 token 消耗。',
+  crossChatScopeLabel: '跨对话记忆范围',
+  crossChatScopeDesc: '全库自动检索按相关性召回所有历史对话；指定会话则只在你勾选的若干对话之间互相共享记忆。',
+  crossChatScopeAll: '全库自动检索',
+  crossChatScopeSelected: '指定会话互通',
+  crossChatLimitLabel: '最多注入对话数',
+  crossChatLimitDesc: '每轮最多从几个历史会话注入记忆（1-10）。',
+  crossChatLinkedTitle: '互通的对话（已选 {count} 个）',
+  crossChatLinkedClear: '清空',
+  crossChatLinkedFilterPlaceholder: '按标题筛选对话…',
+  crossChatLinkedEmpty: '还没有可互通的对话，先去聊几句吧。',
+  crossChatLinkedNone: '未选择任何对话：跨对话记忆暂时不会注入，先去下方勾选要互通的对话。',
   memoryBankLimitLabel: '每次注入条数',
   memoryBankThresholdLabel: '相关度阈值',
   memoryBankDimensionLabel: '向量维度',
@@ -951,6 +969,8 @@ export const zh = {
   conversationFollowingTitlesDesc:
     '开启后（默认关闭）根据对话中的全部用户消息生成标题，并在主要任务或话题变化时更新，而不是只依据首条消息。每轮新提问会发一次轻量请求评估标题；手动重命名过的会话不会被自动覆盖。',
   thinkingAutoCollapseLabel: '思考内容自动折叠',
+  collapseThinkingLabel: '默认折叠思维链',
+  collapseThinkingDesc: '开启后默认收起模型思考过程（生成中也保持收起），点击「已思考」标题可随时展开查看',
   thinkingAutoCollapseDesc:
     '开启后回复结束时把推理过程收起来，只留「已思考（用时 N 秒）」标题，点标题可展开；历史消息同样默认收起，生成过程中仍然展开。只影响展示，不改请求。',
   dailyUsageSection: '每日用量与提醒',
@@ -1263,6 +1283,31 @@ export const zh = {
   exportAllLabel: '导出所有历史对话',
   historyExportDescription:
     '包含所有历史对话及本地图片原件；其他附件仅保留文件信息，不包含 API Key。',
+  storageAuditTitle: '本地存储体检与修复',
+  storageAuditLabel: '数据库健康检查',
+  storageAuditDescription: '逐表统计 IndexedDB 会话库的格式、记录数与占用空间，检出孤儿附件、缺失/多余摘要与中断导入遗留，并提供一键修复（只清理确认无引用的数据，损坏会话仅报告不删除）。',
+  storageAuditRun: '开始体检',
+  storageAuditBusy: '体检中…',
+  storageAuditFailed: '体检失败，请重试',
+  storageAuditColStore: '数据表 / 格式',
+  storageAuditColCount: '记录数',
+  storageAuditColSize: '占用',
+  storageAuditTotal: '合计',
+  storageAuditSchemaSessions: '完整会话：消息树、角色绑定、压缩摘要、置顶/归档',
+  storageAuditSchemaSummaries: '会话列表项：标题、时间、消息数、附件 id 索引',
+  storageAuditSchemaFiles: '附件原件：id → Blob（图片 / 文档）',
+  storageAuditSchemaStagingSessions: '导入暂存会话：替换提交前的缓冲区',
+  storageAuditSchemaStagingFiles: '导入暂存附件：替换提交前的原件缓冲',
+  storageAuditOrphanFiles: '孤儿附件（无会话引用）：{count}',
+  storageAuditOrphanSummaries: '多余摘要（无对应会话）：{count}',
+  storageAuditMissingSummaries: '缺失摘要（列表看不到但详情在）：{count}',
+  storageAuditInvalidSessions: '损坏会话（仅报告不删除）：{count}',
+  storageAuditStaging: '中断导入遗留暂存：{count}',
+  storageAuditHealthy: '未发现可修复项，存储结构健康。',
+  storageRepairRun: '一键修复',
+  storageRepairBusy: '修复中…',
+  storageRepairFailed: '修复失败，请重试',
+  storageRepairDone: '修复完成：清理附件 {files}、多余摘要 {summaries}、重建摘要 {rebuilt}、清暂存 {staging}',
   importAllLabel: '导入全部数据',
   importAllDescription:
     '从全量快照 ZIP 恢复全部设置、酒馆库、记忆卡、角色、聊天历史与工作区（复用各独立导入器的格式与校验；快照未含的 API Key 保留本机值）。',
@@ -1879,6 +1924,15 @@ export const zh = {
   attachmentsLimitsOff: '当前不校验附件限制，是否成功取决于服务端。',
   largeInputExtensionsOff:
     '本轮输入超过 32768 token：已自动去掉服务端工具、安全审核与标题请求，改用 1M 上下文直读附件。',
+  attachmentsLongTextToTxtSection: '长文本自动转附件',
+  attachmentsLongTextToTxt: '长文本自动转为 .txt 附件',
+  attachmentsLongTextToTxtDescription: '发送时若正文长度达到阈值，自动把正文转成一个 .txt 附件再发出（正文清空），适合超长粘贴不占对话气泡、也方便模型按文件读取。',
+  attachmentsLongTextToTxtLimit: '触发阈值（字符）',
+  attachmentsLongTextToTxtLimitDescription: '正文达到该字符数即转为附件（默认 1000，可调 100–50000）。',
+  attachmentsLongTextToTxtHint: '转换后的 .txt 走完整附件管线：附件投毒、大文本自动拆分 / 内联、上传与补传全部照常生效；上传未完成时附件留在输入框可手动重试。',
+  longTextToTxtTimeout: '附件上传超时，已保留在输入框，可直接重试发送',
+  longTextToTxtFailed: '附件上传失败，已保留在输入框，可直接重试发送',
+  longTextToTxtBlocked: '当前无法发送，长文本已转为附件保留在输入框',
   attachmentsLargeText: '大文本附件自动处理',
   attachmentsLargeTextDescription:
     '开启后，超过 32768 token 的纯文本附件（txt / md / csv / json / 代码等）选择时就拆分，不再原样上传，避免服务端报 token 过大。',
@@ -2975,6 +3029,19 @@ export const zh = {
     'NanoVM 工具链新增 PyBot 超级专家系统：纯 Python 规则聊天机器人（约 64 万行，无模型权重），安装内置快照后可用 pybot -i 连续对话、pybot -p 单次提问或管道输入；交互模式支持 /reset 与 /exit，实测加载约 6–8 秒、每轮 2–5 秒',
   // —— 酒馆模式（SillyTavern 移植，2.7.45）——
   changelogV2752Title: 'v2.7.52 · 2026-12',
+  changelogV2759Title: 'v2.7.59 · 2026-12',
+  changelogV2759Math:
+    '修复手机端思维链含长数学公式顶出屏幕宽度：行内 KaTeX 是 nowrap，长公式撑破消息列宽并触发整页横向滚动。给 .ds-think-content 加 overflow-x:auto + max-width:100%、段内 overflow-wrap:anywhere，长公式在思考框内换行/滚动不再顶屏；E2E 复验文档无横向溢出（docScrollW=视口）。',
+  changelogV2759ShareFile:
+    '分享带图开关联动文件名：开启「分享包含发送的图片」后，用户提问除图片外自动附上所有发送文件的文件名（只有名字没有内容，最多 8 个、单个截断 120 字符）；分享页在气泡上方以 📎 徽章展示。normalizeTurn 过滤非字符串/空白并截断，编解码完整往返。share +2 单测、E2E 5/5（图片+PDF 名同时渲染）。',
+  changelogV2759Collapse:
+    '移植 DeepChat「默认折叠思维链」：设置 → 通用 → 回复展示新增开关，开启后模型思考过程全程默认收起（含生成中），点「已思考」标题随时展开；与既有「思考内容自动折叠」（生成后收起）独立共存，手动展开后不抢用户状态。',
+  changelogV2759CrossChat:
+    '移植 DeepChat 跨对话记忆（设置 → 记忆）：开启后每轮从其它历史会话检索相关片段注入，让模型记得以前聊过什么。范围可选「全库自动检索」（IDF 加权相关性 + 回忆意图门控 + 近况兜底）或「指定会话互通」（多选若干会话互相共享）。新增 crossChatMemory.ts（分词/索引/评分/格式化，纯函数可单测）；前端规避 DeepChat 显示 bug——互通列表限高 260px 内部滚动（会话多不撑爆页面）、长标题省略号、scope 胶囊换行、筛选框 box-sizing、空态与未选提示齐全。+4 单测、E2E 6/6。',
+  changelogV2759LongTxt:
+    '设置 → 附件新增「长文本自动转为 .txt 附件」：发送时正文达阈值（默认 1000 字符，可调 100–50000）自动转成 .txt 附件再发出，完整走附件管线——投毒、大文本拆分/内联、上传补传全部照常；上传未完成时附件留在输入框可手动重试，本地关键词拒答命中时不转换保持原拦截语义。waitForUploads 抽为共享工具供查看器发送复用。E2E 通过（1200 字转附件、正文不再撑气泡）。',
+  changelogV2759Audit:
+    '设置 → 数据管理新增「本地存储体检与修复」：逐表列出 IndexedDB 五张表（sessions/sessionSummaries/files/sessionsStaging/filesStaging）的格式说明、记录数与占用空间，检出孤儿附件、缺失/多余摘要、中断导入遗留与损坏会话，并提供一键修复（只清理确认无引用者，损坏会话仅报告不删除，保守安全）。E2E 通过（体检表渲染、修复按钮）。',
   changelogV2758Title: 'v2.7.58 · 2026-12',
   changelogV2758Issue21:
     'issue #21 追加跟进（ApofisDark）：快照/历史 ZIP 恢复后「已归档」会话丢失、全部回到主列表——根因是归档格式把 pinned 写死 false、archived 干脆没序列化。修复：导出端如实写出 pinned 真值并新增本地扩展字段 archived，读取端宽容还原（官方导出恒 false 或缺字段按未置顶未归档兜底，非布尔脏值安全忽略），恢复后侧栏「查看归档」分组与置顶不再丢。backup-compression 单测 +2（标记往返、官方兜底）。',
@@ -3509,7 +3576,7 @@ export const zh = {
     '开启时分享内容包含助手思维链（保持旧行为）；关闭后新建的分享一律剔除思维链，查看页不再出现思维链折叠块——旧链接照常可读，本地聊天不受影响。',
   telemetryShareImagesLabel: '分享包含发送的图片',
   telemetryShareImagesDesc:
-    '开启后新建的分享会在用户提问里带上你发送的图片（长边压到 1280、JPEG 编码，最多 16 张）；关闭时只分享文字，图片不出现在链接里。历史图片原件仍留在本机 IndexedDB，不外传。',
+    '开启后新建的分享会在用户提问里带上你发送的图片（长边压到 1280、JPEG 编码，最多 16 张），并自动附上所有发送文件的文件名（只有名字没有内容）；关闭时只分享文字，图片与文件名都不出现在链接里。历史图片原件仍留在本机 IndexedDB，不外传。',
   // ===== 2.7.48 需求4：自动剪裁 =====
   settingsAutoPrune: '自动剪裁',
   settingsAutoPruneDesc:

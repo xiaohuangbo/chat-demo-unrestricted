@@ -135,6 +135,7 @@ import {
 import { autoPruneNeeded, planAutoPrune } from './autoPrune.js'
 import { consumeStagedReply } from './stagedReply.js'
 import { extractMemoriesFromTurn, formatSavedMemories } from './savedMemory.js'
+import { buildCrossChatMemory } from './crossChatMemory.js'
 import { formatMemoryBankContext, wrapMemoryBlock } from './memoryBank.js'
 import { createRequestUsageRecorder, noteLedgerUsage } from './usageLedger.js'
 import { noteDailyUsage } from './dailyUsage.js'
@@ -3602,6 +3603,10 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           translateJailbreakZh,
           thinkingAsBody,
           savedMemoryEnabled,
+          crossChatMemory,
+          crossChatMemoryLimit,
+          crossChatMemoryScope,
+          crossChatMemorySessionIds,
           memoryBankEnabled,
           memoryBankLimit,
           memoryBankThreshold,
@@ -3664,7 +3669,22 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
         // 新会话的首轮同时承担服务端标题生成（titleRequests），但这一轮也是真正要回答用户的一轮，
         // 不能因为「标题请求」把记忆整段跳过——否则新聊天第一条消息永远拿不到记忆。
         const poisonContext = formatSearchPoisonContext(poisonConfig)
-        const memoryContext = savedMemoryEnabled ? formatSavedMemories() : ''
+        const savedMemory = savedMemoryEnabled ? formatSavedMemories() : ''
+        // 2.7.59 跨对话记忆：从历史会话检索（scope=all 全库 / selected 指定互通），续写不重复注入以稳缓存
+        const crossChatMemoryContext =
+          !prepared.prefix && crossChatMemory
+            ? await buildCrossChatMemory({
+                currentSessionId: sessionId,
+                query: prepared.question.content,
+                sessions: get().sessions,
+                sessionCache: get().sessionCache,
+                maxSessions: crossChatMemoryLimit,
+                scope: crossChatMemoryScope,
+                selectedSessionIds: crossChatMemorySessionIds,
+                signal: controller.signal,
+              })
+            : ''
+        const memoryContext = [savedMemory, crossChatMemoryContext].filter(Boolean).join('\n\n')
         const graphMemory = memoryBankEnabled
           ? formatMemoryBankContext(prepared.question.content, {
               dimension: memoryBankDimension,

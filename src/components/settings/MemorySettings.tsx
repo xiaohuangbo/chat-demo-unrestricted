@@ -41,6 +41,11 @@ import {
   setMemoryBankThreshold,
   setMemoryBankWeight,
   setSavedMemoryEnabled,
+  setCrossChatMemory,
+  setCrossChatMemoryLimit,
+  setCrossChatMemoryScope,
+  setCrossChatMemorySessionIds,
+  toggleCrossChatMemorySession,
   useSettings,
 } from '../../services/settings.js'
 import { Button } from '../base/Button.js'
@@ -58,6 +63,8 @@ import {
 import { showToast } from '../base/toastState.js'
 import { isLocalModel } from '../../services/local/catalog.js'
 import { lastLocalModelSelection } from '../../services/local/store.js'
+import { useChatStore } from '../../services/chat/store.js'
+import { formatDate } from '../../utils/format.js'
 import styles from './MemorySettings.module.css'
 
 const DIMENSIONS = [64, 128, 256, 384, 768]
@@ -240,6 +247,13 @@ const MemoryGraph = ({
 export const MemorySettings = () => {
   const t = useTranslate()
   const settings = useSettings()
+  // 跨对话记忆：会话列表供互通多选，sessionFilter 支持按标题筛选
+  const sessions = useChatStore((state) => state.sessions)
+  const [sessionFilter, setSessionFilter] = useState('')
+  const validLinkedCount = useMemo(() => {
+    const activeIds = new Set(sessions.map((session) => session.id))
+    return settings.crossChatMemorySessionIds.filter((id) => activeIds.has(id)).length
+  }, [sessions, settings.crossChatMemorySessionIds])
   const items = useSavedMemories((state) => state.items)
   const nodes = useMemoryBank((state) => state.nodes)
   const edges = useMemoryBank((state) => state.edges)
@@ -574,6 +588,125 @@ export const MemorySettings = () => {
             {t('memoryClearAll')}
           </Button>
         </div>
+      ) : null}
+
+      <div className={styles.groupTitle}>{t('crossChatSectionTitle')}</div>
+
+      <div className={styles.toggleRow}>
+        <div className={styles.text}>
+          <div className={styles.label}>{t('crossChatMemoryLabel')}</div>
+          <div className={styles.desc}>{t('crossChatMemoryDesc')}</div>
+        </div>
+        <Switch
+          checked={settings.crossChatMemory}
+          onChange={setCrossChatMemory}
+          label={t('crossChatMemoryLabel')}
+        />
+      </div>
+
+      {settings.crossChatMemory ? (
+        <>
+          <div className={styles.toggleRow}>
+            <div className={styles.text}>
+              <div className={styles.label}>{t('crossChatScopeLabel')}</div>
+              <div className={styles.desc}>{t('crossChatScopeDesc')}</div>
+            </div>
+            <div className={styles.scopePills}>
+              <button
+                type="button"
+                className={clsx(
+                  styles.scopePill,
+                  settings.crossChatMemoryScope === 'all' && styles.scopePillActive
+                )}
+                onClick={() => setCrossChatMemoryScope('all')}
+              >
+                {t('crossChatScopeAll')}
+              </button>
+              <button
+                type="button"
+                className={clsx(
+                  styles.scopePill,
+                  settings.crossChatMemoryScope === 'selected' && styles.scopePillActive
+                )}
+                onClick={() => setCrossChatMemoryScope('selected')}
+              >
+                {t('crossChatScopeSelected')}
+              </button>
+            </div>
+          </div>
+
+          {settings.crossChatMemoryScope === 'all' ? (
+            <div className={styles.toggleRow}>
+              <div className={styles.text}>
+                <div className={styles.label}>{t('crossChatLimitLabel')}</div>
+                <div className={styles.desc}>{t('crossChatLimitDesc')}</div>
+              </div>
+              <ParamControl
+                label={t('crossChatLimitLabel')}
+                value={settings.crossChatMemoryLimit}
+                min={1}
+                max={10}
+                step={1}
+                onChange={(value) => setCrossChatMemoryLimit(value ?? 4)}
+              />
+            </div>
+          ) : (
+            <div className={styles.linkedBlock}>
+              <div className={styles.linkedHeader}>
+                <span className={styles.desc}>
+                  {t('crossChatLinkedTitle', { count: validLinkedCount })}
+                </span>
+                {validLinkedCount > 0 ? (
+                  <Button
+                    variant="outlined"
+                    size="s"
+                    onClick={() => setCrossChatMemorySessionIds([])}
+                  >
+                    {t('crossChatLinkedClear')}
+                  </Button>
+                ) : null}
+              </div>
+              <input
+                type="text"
+                className={styles.linkedFilter}
+                placeholder={t('crossChatLinkedFilterPlaceholder')}
+                value={sessionFilter}
+                onChange={(event) => setSessionFilter(event.target.value)}
+              />
+              {sessions.length === 0 ? (
+                <div className={styles.linkedEmpty}>{t('crossChatLinkedEmpty')}</div>
+              ) : validLinkedCount === 0 ? (
+                <div className={styles.linkedNotice}>{t('crossChatLinkedNone')}</div>
+              ) : null}
+              <div className={styles.linkedList}>
+                {sessions
+                  .filter((session) => {
+                    const q = sessionFilter.trim().toLowerCase()
+                    return !q || (session.title || t('untitledChat')).toLowerCase().includes(q)
+                  })
+                  .map((session) => {
+                    const checked = settings.crossChatMemorySessionIds.includes(session.id)
+                    return (
+                      <label
+                        key={session.id}
+                        className={clsx(styles.linkedItem, checked && styles.linkedItemChecked)}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleCrossChatMemorySession(session.id)}
+                        />
+                        <span className={styles.linkedTitle}>
+                          {session.title || t('untitledChat')}
+                        </span>
+                        <span className={styles.linkedDate}>{formatDate(session.updatedAt)}</span>
+                      </label>
+                    )
+                  })}
+              </div>
+            </div>
+          )}
+        </>
       ) : null}
 
       <div className={styles.groupTitle}>{t('memoryBankSection')}</div>

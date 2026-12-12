@@ -354,6 +354,15 @@ export const ShareView = ({ route }: { route: ShareRoute }) => {
                         ))}
                       </div>
                     ) : null}
+                    {turn.f?.length ? (
+                      <div className={styles.userFiles}>
+                        {turn.f.map((name, order) => (
+                          <span key={order} className={styles.userFile} title={name}>
+                            📎 {name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                     <div className={styles.userBubble}>{turn.x}</div>
                   </div>
                 ) : (

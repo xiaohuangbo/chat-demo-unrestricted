@@ -1623,3 +1623,66 @@
 .sectionPlaceholder {
   min-height: 96px;
 }
+
+/* ===== 2.7.59 本地存储体检 ===== */
+.auditCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0 10px;
+  padding: 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.auditTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.auditTable th,
+.auditTable td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  vertical-align: top;
+}
+
+.auditTable th {
+  color: var(--dsw-alias-label-secondary);
+  font-weight: 500;
+}
+
+.auditNum {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.auditStoreName {
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.auditSchema {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.auditTotal td {
+  font-weight: 500;
+  border-bottom: none;
+}
+
+.auditIssues {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}

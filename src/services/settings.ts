@@ -98,6 +98,8 @@ type Settings = {
   conversationFollowingTitles: boolean
   /** 思考内容自动折叠：回复结束后把思考过程收起来，只留标题；历史消息同样默认收起 */
   thinkingAutoCollapse: boolean
+  /** 2.7.59 移植 DeepChat：默认折叠思维链——开启后思考过程默认收起（含生成中），点「已思考」标题展开 */
+  collapseThinking: boolean
   /** 思考强度 0-4；0 为关闭，与 thinking 保持同步 */
   reasoningEffort: number
   /** 自定义思维链：预先写好推理步骤，请求前注入 system */
@@ -123,6 +125,14 @@ type Settings = {
   compressSummaryStyle: 'technical' | 'narrative' | 'balanced'
   /** 保存的长期记忆是否注入 system */
   savedMemoryEnabled: boolean
+  /** 2.7.59 移植 DeepChat：跨对话记忆——从过往其它会话检索相关片段注入本轮（默认关） */
+  crossChatMemory: boolean
+  /** 注入的最大历史会话数（scope=all 时生效） */
+  crossChatMemoryLimit: number
+  /** 检索范围：all 全库自动检索，selected 仅指定互通会话共享 */
+  crossChatMemoryScope: 'all' | 'selected'
+  /** scope=selected 时勾选互通的会话 id 列表 */
+  crossChatMemorySessionIds: string[]
   /** 每轮结束后自动提炼长期记忆（额外一次模型调用） */
   autoExtractMemory: boolean
   /** 记忆更新时弹出提示气泡（默认开启，关闭后静默保存） */
@@ -326,6 +336,10 @@ type Settings = {
   attachmentExts: string[] | null
   /** 大文本附件处理：超过 32768 token 的纯文本文件不再原样上传 */
   attachmentLargeText: boolean
+  /** 2.7.59 长文本自动转 .txt 附件：发送时正文长度达阈值自动改为附件（走投毒/拆分/上传全管线） */
+  longTextToTxt: boolean
+  /** 触发阈值（字符数，默认 1000） */
+  longTextToTxtLimit: number
   /** 实验性：大文本不拆分也不上传，直接塞进本轮提问（1M 上下文） */
   attachmentLargeTextInline: boolean
   siderCollapsed: boolean
@@ -376,6 +390,7 @@ const KEYS = {
   thinking: 'chat-demo:thinking',
   conversationFollowingTitles: 'chat-demo:conversation-following-titles',
   thinkingAutoCollapse: 'chat-demo:thinking-auto-collapse',
+  collapseThinking: 'chat-demo:collapse-thinking',
   reasoningEffort: 'chat-demo:reasoning-effort',
   customCotEnabled: 'chat-demo:custom-cot-enabled',
   customCot: 'chat-demo:custom-cot',
@@ -389,6 +404,10 @@ const KEYS = {
   compressThreshold: 'chat-demo:compress-threshold',
   compressSummaryStyle: 'chat-demo:compress-summary-style',
   savedMemoryEnabled: 'chat-demo:saved-memory-enabled',
+  crossChatMemory: 'chat-demo:cross-chat-memory',
+  crossChatMemoryLimit: 'chat-demo:cross-chat-memory-limit',
+  crossChatMemoryScope: 'chat-demo:cross-chat-memory-scope',
+  crossChatMemorySessionIds: 'chat-demo:cross-chat-memory-session-ids',
   autoExtractMemory: 'chat-demo:auto-extract-memory',
   memoryUpdateNotice: 'chat-demo:memory-update-notice',
   memoryExtractEngine: 'chat-demo:memory-extract-engine',
@@ -492,6 +511,8 @@ const KEYS = {
   attachmentMaxCount: 'chat-demo:attachment-max-count',
   attachmentExts: 'chat-demo:attachment-exts',
   attachmentLargeText: 'chat-demo:attachment-large-text',
+  longTextToTxt: 'chat-demo:long-text-to-txt',
+  longTextToTxtLimit: 'chat-demo:long-text-to-txt-limit',
   attachmentLargeTextInline: 'chat-demo:attachment-large-text-inline',
   siderCollapsed: 'chat-demo:sider-collapsed',
 } as const
@@ -895,6 +916,7 @@ export const useSettings = create<Settings>(() => ({
   thinking: initialReasoningEffort() > 0,
   conversationFollowingTitles: read(KEYS.conversationFollowingTitles) === 'true',
   thinkingAutoCollapse: read(KEYS.thinkingAutoCollapse) === 'true',
+  collapseThinking: read(KEYS.collapseThinking) === 'true',
   reasoningEffort: initialReasoningEffort(),
   customCotEnabled: read(KEYS.customCotEnabled) === 'true',
   customCot: initialCustomCot(),
@@ -915,6 +937,17 @@ export const useSettings = create<Settings>(() => ({
     'technical'
   ),
   savedMemoryEnabled: read(KEYS.savedMemoryEnabled) !== 'false',
+  crossChatMemory: read(KEYS.crossChatMemory) === 'true',
+  crossChatMemoryLimit: Math.min(10, Math.max(1, Number(read(KEYS.crossChatMemoryLimit)) || 4)),
+  crossChatMemoryScope: read(KEYS.crossChatMemoryScope) === 'selected' ? 'selected' : 'all',
+  crossChatMemorySessionIds: (() => {
+    try {
+      const raw = JSON.parse(read(KEYS.crossChatMemorySessionIds) ?? '[]')
+      return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : []
+    } catch {
+      return []
+    }
+  })(),
   autoExtractMemory: read(KEYS.autoExtractMemory) === 'true',
   memoryUpdateNotice: read(KEYS.memoryUpdateNotice) !== 'false',
   memoryExtractEngine: initialEnum(
@@ -1039,6 +1072,8 @@ export const useSettings = create<Settings>(() => ({
   attachmentMaxCount: initialAttachmentNumber(KEYS.attachmentMaxCount),
   attachmentExts: initialAttachmentExts(),
   attachmentLargeText: read(KEYS.attachmentLargeText) === 'true',
+  longTextToTxt: read(KEYS.longTextToTxt) === 'true',
+  longTextToTxtLimit: Math.min(50_000, Math.max(100, Number(read(KEYS.longTextToTxtLimit)) || 1000)),
   attachmentLargeTextInline: read(KEYS.attachmentLargeTextInline) === 'true',
   siderCollapsed: read(KEYS.siderCollapsed) === 'true',
 }))
@@ -1269,6 +1304,10 @@ export const setConversationFollowingTitles = (conversationFollowingTitles: bool
 export const setThinkingAutoCollapse = (thinkingAutoCollapse: boolean) => {
   write(KEYS.thinkingAutoCollapse, String(thinkingAutoCollapse))
   useSettings.setState({ thinkingAutoCollapse })
+}
+export const setCollapseThinking = (collapseThinking: boolean) => {
+  write(KEYS.collapseThinking, String(collapseThinking))
+  useSettings.setState({ collapseThinking })
 }
 
 /** 拖动思考强度轨道：0 档同时关闭深度思考 */
@@ -1807,6 +1846,15 @@ export const setAttachmentLimits = (attachmentLimits: boolean) => {
 }
 
 /** 大文本附件处理开关；关闭实验性模式时一并关掉，避免留下互相矛盾的组合 */
+export const setLongTextToTxt = (longTextToTxt: boolean) => {
+  write(KEYS.longTextToTxt, String(longTextToTxt))
+  useSettings.setState({ longTextToTxt })
+}
+export const setLongTextToTxtLimit = (longTextToTxtLimit: number) => {
+  const value = Math.min(50_000, Math.max(100, Math.round(longTextToTxtLimit) || 1000))
+  write(KEYS.longTextToTxtLimit, String(value))
+  useSettings.setState({ longTextToTxtLimit: value })
+}
 export const setAttachmentLargeText = (attachmentLargeText: boolean) => {
   write(KEYS.attachmentLargeText, String(attachmentLargeText))
   if (attachmentLargeText) {
@@ -1892,6 +1940,30 @@ export const setTranslateJailbreakZh = (translateJailbreakZh: boolean) => {
 export const setSavedMemoryEnabled = (savedMemoryEnabled: boolean) => {
   write(KEYS.savedMemoryEnabled, String(savedMemoryEnabled))
   useSettings.setState({ savedMemoryEnabled })
+}
+export const setCrossChatMemory = (crossChatMemory: boolean) => {
+  write(KEYS.crossChatMemory, String(crossChatMemory))
+  useSettings.setState({ crossChatMemory })
+}
+export const setCrossChatMemoryLimit = (crossChatMemoryLimit: number) => {
+  const value = Math.min(10, Math.max(1, Math.round(crossChatMemoryLimit) || 4))
+  write(KEYS.crossChatMemoryLimit, String(value))
+  useSettings.setState({ crossChatMemoryLimit: value })
+}
+export const setCrossChatMemoryScope = (crossChatMemoryScope: 'all' | 'selected') => {
+  write(KEYS.crossChatMemoryScope, crossChatMemoryScope)
+  useSettings.setState({ crossChatMemoryScope })
+}
+export const setCrossChatMemorySessionIds = (ids: string[]) => {
+  const unique = [...new Set(ids.filter((id) => typeof id === 'string' && id !== ''))].slice(0, 200)
+  write(KEYS.crossChatMemorySessionIds, unique.length > 0 ? JSON.stringify(unique) : null)
+  useSettings.setState({ crossChatMemorySessionIds: unique })
+}
+export const toggleCrossChatMemorySession = (id: string) => {
+  const current = useSettings.getState().crossChatMemorySessionIds
+  setCrossChatMemorySessionIds(
+    current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+  )
 }
 
 export const setAutoExtractMemory = (autoExtractMemory: boolean) => {
@@ -2021,6 +2093,7 @@ export const resetSettings = () => {
     thinking: false,
     conversationFollowingTitles: false,
     thinkingAutoCollapse: false,
+    collapseThinking: false,
     reasoningEffort: 0,
     customCotEnabled: false,
     customCot: DEFAULT_CUSTOM_COT,
@@ -2137,6 +2210,8 @@ export const resetSettings = () => {
     attachmentMaxCount: null,
     attachmentExts: null,
     attachmentLargeText: false,
+    longTextToTxt: false,
+    longTextToTxtLimit: 1000,
     attachmentLargeTextInline: false,
     siderCollapsed: false,
   })

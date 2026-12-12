@@ -94,3 +94,29 @@
     }
   }
 }
+
+/* 2.7.59 修复：手机端思维链含长数学公式顶出屏幕宽度 */
+.ds-think-content {
+  max-width: 100%;
+  /* 行内 KaTeX 是 nowrap，长公式靠横向滚动约束在思考框内，不再撑破消息列宽 */
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ds-think-content .ds-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 行内公式容器也允许横向滚动，避免整段被撑宽 */
+.ds-think-content .ds-markdown-math:not(.katex-display) {
+  max-width: 100%;
+}
+
+.ds-think-content .ds-markdown-math.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}

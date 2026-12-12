@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslate } from '../../i18n/index.js'
-import { useUploads } from '../../services/attachments.js'
+import { waitForUploads } from '../../services/attachments.js'
 import { addDraftFiles, getDraft } from '../../services/chat/drafts.js'
 import { sendMessage } from '../../services/chat/store.js'
 import { isLocalModel } from '../../services/local/catalog.js'
@@ -64,41 +64,6 @@ const applyDrag = (kind: DragKind, origin: CropRect, dx: number, dy: number): Cr
   }
   return clampRect({ x, y, w, h })
 }
-
-/** 等待本批附件的上传任务收敛：done / error / timeout */
-const waitForUploads = (ids: string[], timeoutMs = 30_000): Promise<'done' | 'error' | 'timeout'> =>
-  new Promise((resolve) => {
-    if (ids.length === 0) {
-      resolve('done')
-      return
-    }
-    let settled = false
-    let unsubscribe: (() => void) | null = null
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const finish = (result: 'done' | 'error' | 'timeout') => {
-      if (settled) {
-        return
-      }
-      settled = true
-      unsubscribe?.()
-      if (timer !== null) {
-        clearTimeout(timer)
-      }
-      resolve(result)
-    }
-    const check = () => {
-      const tasks = useUploads.getState().tasks
-      const statuses = ids.map((id) => tasks[id]?.status)
-      if (statuses.some((status) => status === 'error')) {
-        finish('error')
-      } else if (statuses.every((status) => status === 'done')) {
-        finish('done')
-      }
-    }
-    unsubscribe = useUploads.subscribe(check)
-    timer = setTimeout(() => finish('timeout'), timeoutMs)
-    check()
-  })
 
 /**
  * 全屏图片查看器（仿官方客户端）：点开查看，右上角保存，底部裁剪 / 旋转 / 发送。

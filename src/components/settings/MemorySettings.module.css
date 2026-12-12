@@ -530,3 +530,123 @@
     flex-direction: column;
   }
 }
+
+/* ===== 2.7.59 跨对话记忆 ===== */
+.scopePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.scopePill {
+  padding: 4px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.scopePillActive {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-interactive-bg-selected, rgba(77, 107, 254, 0.12));
+  color: var(--dsw-alias-brand-text);
+}
+
+.linkedBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 10px;
+}
+
+.linkedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linkedFilter {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.linkedFilter:focus-visible {
+  border-color: var(--dsw-alias-brand-primary);
+  outline: none;
+}
+
+/* 限高滚动，杜绝会话多时把整页撑爆（DeepChat 该功能显示问题的核心规避点） */
+.linkedList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.linkedItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.linkedItem input {
+  flex-shrink: 0;
+  accent-color: var(--dsw-alias-brand-primary);
+}
+
+.linkedItemChecked {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-interactive-bg-selected, rgba(77, 107, 254, 0.12));
+}
+
+/* 标题 flex:1 + min-width:0 + 省略号，长标题不换行撑破行高 */
+.linkedTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+}
+
+.linkedDate {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.linkedEmpty {
+  padding: 12px;
+  text-align: center;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.linkedNotice {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--dsw-alias-specific-warning-bg, rgba(255, 149, 0, 0.12));
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}

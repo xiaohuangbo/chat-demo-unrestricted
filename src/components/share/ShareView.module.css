@@ -90,6 +90,28 @@
   background: var(--dsw-alias-bg-base);
 }
 
+/* 附件文件名徽章（2.7.59）：只有名字没有内容 */
+.userFiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 88px);
+}
+
+.userFile {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+
 .userBubble {
   max-width: calc(100% - 88px);
   box-sizing: border-box;

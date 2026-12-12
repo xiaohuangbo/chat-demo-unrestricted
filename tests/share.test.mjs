@@ -437,9 +437,9 @@ test('shareTurns：imagesFor 为用户轮附加图片，空正文有图也成轮
     message.files.map((file) => (file.id === 'f1' || file.id === 'f2' ? img : null)).filter(Boolean)
   )
   assert.equal(turns.length, 2)
-  assert.deepEqual(turns[0], { r: 'u', x: '看图', i: [img] })
+  assert.deepEqual(turns[0], { r: 'u', x: '看图', i: [img], f: ['a.png'] })
   // 空正文但有图 → 仍产出轮次
-  assert.deepEqual(turns[1], { r: 'u', x: '', i: [img] })
+  assert.deepEqual(turns[1], { r: 'u', x: '', i: [img], f: ['b.png'] })
 })
 
 test('shareTurns：无 imagesFor 时行为不变（空正文跳过、无 i 字段）', () => {
@@ -494,4 +494,43 @@ test('buildSharePayload：关闭思维链仍保留用户图片', () => {
   const payload = buildSharePayload('t', turns, 0, undefined, undefined, undefined, null, false)
   assert.deepEqual(payload.m[0].i, [{ d: 'data:image/jpeg;base64,QUJD' }])
   assert.equal(payload.m[1].c, undefined)
+})
+
+// 2.7.59：分享带图开关同时附文件名（只有名字没有内容）
+test('shareTurns：开启图片回调时同步带出全部附件文件名', () => {
+  const img = { d: 'data:image/jpeg;base64,QUJD' }
+  const messages = [
+    {
+      id: 'u1',
+      role: 'user',
+      content: '看文件',
+      files: [
+        { id: 'f1', isImage: true, name: 'pic.png' },
+        { id: 'f2', isImage: false, name: ' 报告.pdf ' },
+        { id: 'f3', isImage: false, name: '' },
+      ],
+      createdAt: 0,
+      parentId: null,
+    },
+  ]
+  const turns = shareTurns(messages, null, () => [img])
+  assert.deepEqual(turns[0].f, ['pic.png', '报告.pdf'])
+  // 无回调（开关关）→ 不带文件名
+  assert.equal(shareTurns(messages, null)[0].f, undefined)
+})
+
+test('normalizeSharePayload：文件名过滤非字符串/空白、截断长度与个数', () => {
+  const many = Array.from({ length: 12 }, (_, i) => 'x'.repeat(140) + i)
+  const payload = normalizeSharePayload({
+    v: 3,
+    t: 'x',
+    at: 0,
+    m: [{ r: 'u', x: 'a', f: [...many, '', '  ', 42, null, 'ok.txt'] }],
+  })
+  assert.equal(payload.m[0].f.length, 8)
+  assert.equal(payload.m[0].f[0].length, 120)
+  const single = normalizeSharePayload({ v: 3, t: 'x', at: 0, m: [{ r: 'u', x: 'a', f: ['ok.txt'] }] })
+  assert.deepEqual(single.m[0].f, ['ok.txt'])
+  const bad = normalizeSharePayload({ v: 3, t: 'x', at: 0, m: [{ r: 'u', x: 'a', f: 'nope' }] })
+  assert.equal(bad.m[0].f, undefined)
 })

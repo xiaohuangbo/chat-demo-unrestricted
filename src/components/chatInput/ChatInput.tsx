@@ -54,7 +54,7 @@ import { isAndroidApp } from '../../services/update.js'
 import { openStats } from '../session/statsDialogState.js'
 import { DragMask, useFileDrop } from './DragMask.js'
 import { showToast } from '../base/toastState.js'
-import { acceptFilesAttr, useUploads } from '../../services/attachments.js'
+import { acceptFilesAttr, useUploads, waitForUploads } from '../../services/attachments.js'
 import { DraftAttachments } from './DraftAttachments.js'
 import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
@@ -222,11 +222,24 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   const canSend = !importingHistory && !streaming && voice.status === 'idle' && draftReady
 
   const send = () => {
+    if (useChatStore.getState().importingHistory || voice.status !== 'idle') {
+      return
+    }
+    // 2.7.59 长文本自动转 .txt 附件：正文达阈值先转成附件（完整走投毒 / 大文本拆分 / 上传管线），
+    // 上传收敛后自动发送；本地关键词拒答命中时不转换，保持原有拦截语义。
+    const draftNow = getDraft(sessionId)
+    const settingsNow = useSettings.getState()
+    const body = draftNow.text.trim()
     if (
-      useChatStore.getState().importingHistory ||
-      voice.status !== 'idle' ||
-      !prepareDraftMessage(getDraft(sessionId), useUploads.getState().tasks, localModel)
+      settingsNow.longTextToTxt &&
+      body.length >= settingsNow.longTextToTxtLimit &&
+      !matchesRefusalKeyword(body) &&
+      !peekStagedReply(sessionId)
     ) {
+      void convertLongTextAndSend(body)
+      return
+    }
+    if (!prepareDraftMessage(draftNow, useUploads.getState().tasks, localModel)) {
       return
     }
     // 文本与上传完成态由提交动作读取最新快照，不使用上一次渲染的草稿。
@@ -246,6 +259,41 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
     } else {
       textareaRef.current?.focus()
     }
+  }
+
+  /** 长文本 → .txt 附件 → 等上传 → 发送；失败/超时时附件留在草稿可手动重试 */
+  const convertLongTextAndSend = async (body: string) => {
+    const settingsState = useSettings.getState()
+    const local = isLocalModel(settingsState.model)
+    if (!local && !ensureApiKey()) {
+      return
+    }
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
+    const file = new File([body], `long-text-${stamp}.txt`, { type: 'text/plain' })
+    const before = new Set(getDraft(sessionId).attachments.map((attachment) => attachment.id))
+    const error = await addDraftFiles(sessionId, [file], settingsState.apiKey ?? '')
+    if (error) {
+      showToast(error)
+      return
+    }
+    setDraftText(sessionId, '')
+    const added = getDraft(sessionId).attachments.filter(
+      (attachment) => !before.has(attachment.id) && !attachment.inline
+    )
+    const result = local ? 'done' : await waitForUploads(added.map((attachment) => attachment.id))
+    if (result !== 'done') {
+      showToast({
+        key: result === 'timeout' ? 'longTextToTxtTimeout' : 'longTextToTxtFailed',
+        type: 'error',
+      })
+      return
+    }
+    if (!sendMessage(sessionId)) {
+      showToast({ key: 'longTextToTxtBlocked', type: 'error' })
+      return
+    }
+    hapticImpact('medium')
+    stopReadAloud()
   }
 
   // 酒馆快捷回复（2.7.45 深度移植）：点击按当前角色卡 / 用户名渲染宏后作为用户消息发送

@@ -36,6 +36,8 @@ import {
   mergeHistory,
   type ImportProgress,
 } from '../../services/chat/backup.js'
+import { auditStorage, repairStorage, type StorageAudit } from '../../services/chat/db.js'
+import { formatBytes } from '../../services/unkernel/files.js'
 import { useIsMobile } from '../../app/viewport.js'
 import { modelLabel } from '../../services/api/models.js'
 import { MemorySettings } from './MemorySettings.js'
@@ -57,6 +59,8 @@ import {
   setAttachmentExts,
   setAutoJailbreak,
   setAttachmentLargeText,
+  setLongTextToTxt,
+  setLongTextToTxtLimit,
   setAttachmentLargeTextInline,
   setAttachmentLimits,
   setAttachmentMaxCount,
@@ -93,6 +97,7 @@ import {
   setStreamOutput,
   setThinkingAsBody,
   setThinkingAutoCollapse,
+  setCollapseThinking,
   setTranslateJailbreakZh,
   setKeepReplyContent,
   setLocale,
@@ -558,6 +563,7 @@ const SettingsContent = () => {
               <ImportHistory mode="replace" historyImport={historyImport} disabled={historyBusy} />
               <ExportHistory disabled={historyBusy} />
               <BackupSnapshotSection disabled={historyBusy} />
+              <StorageAuditSection disabled={historyBusy} />
               <input
                 ref={snapshotImportRef}
                 type="file"
@@ -939,6 +945,7 @@ const useHistoryDelete = () => {
 const ReplyDisplaySetting = () => {
   const t = useTranslate()
   const autoCollapse = useSettings((state) => state.thinkingAutoCollapse)
+  const collapseThinking = useSettings((state) => state.collapseThinking)
   return (
     <>
       <div className={styles.groupTitle}>{t('replyDisplaySection')}</div>
@@ -951,6 +958,18 @@ const ReplyDisplaySetting = () => {
             checked={autoCollapse}
             onChange={setThinkingAutoCollapse}
             label={t('thinkingAutoCollapseLabel')}
+          />
+        }
+      />
+      <SettingCell
+        label={t('collapseThinkingLabel')}
+        description={t('collapseThinkingDesc')}
+        status={null}
+        action={
+          <Switch
+            checked={collapseThinking}
+            onChange={setCollapseThinking}
+            label={t('collapseThinkingLabel')}
           />
         }
       />
@@ -1776,6 +1795,10 @@ const TelemetrySettings = () => {
 const ChangelogSetting = () => {
   const t = useTranslate()
   const groups: { title: TranslationKey; items: TranslationKey[] }[] = [
+    {
+      title: 'changelogV2759Title',
+      items: ['changelogV2759ShareFile', 'changelogV2759LongTxt', 'changelogV2759Collapse', 'changelogV2759CrossChat', 'changelogV2759Math', 'changelogV2759Audit'],
+    },
     {
       title: 'changelogV2758Title',
       items: ['changelogV2758Issue21', 'changelogV2758Crop', 'changelogV2758ShareImg'],
@@ -3740,6 +3763,8 @@ const AttachmentsSetting = () => {
   const maxCount = useSettings((state) => state.attachmentMaxCount)
   const exts = useSettings((state) => state.attachmentExts)
   const largeText = useSettings((state) => state.attachmentLargeText)
+  const longTextToTxt = useSettings((state) => state.longTextToTxt)
+  const longTextToTxtLimit = useSettings((state) => state.longTextToTxtLimit)
   const largeTextInline = useSettings((state) => state.attachmentLargeTextInline)
   const [draft, setDraft] = useState(exts ? exts.join(', ') : '')
 
@@ -3870,6 +3895,40 @@ const AttachmentsSetting = () => {
               { limit: LARGE_TEXT_TOKEN_LIMIT }
             )}
           </div>
+        </>
+      ) : null}
+
+      <div className={styles.groupTitle}>{t('attachmentsLongTextToTxtSection')}</div>
+      <SettingCell
+        label={t('attachmentsLongTextToTxt')}
+        description={t('attachmentsLongTextToTxtDescription')}
+        status={null}
+        action={
+          <Switch
+            checked={longTextToTxt}
+            onChange={setLongTextToTxt}
+            label={t('attachmentsLongTextToTxt')}
+          />
+        }
+      />
+      {longTextToTxt ? (
+        <>
+          <SettingCell
+            label={t('attachmentsLongTextToTxtLimit')}
+            description={t('attachmentsLongTextToTxtLimitDescription')}
+            status={null}
+            action={
+              <ParamControl
+                label={t('attachmentsLongTextToTxtLimit')}
+                value={longTextToTxtLimit}
+                min={100}
+                max={50000}
+                step={100}
+                onChange={(value) => setLongTextToTxtLimit(value ?? 1000)}
+              />
+            }
+          />
+          <div className={styles.pipeline}>{t('attachmentsLongTextToTxtHint')}</div>
         </>
       ) : null}
 
@@ -4282,6 +4341,150 @@ const BackupSnapshotSection = ({ disabled }: { disabled: boolean }) => {
           </p>
         ) : null}
       </div>
+    </>
+  )
+}
+
+const STORE_SCHEMA_KEYS: Record<
+  'sessions' | 'sessionSummaries' | 'files' | 'sessionsStaging' | 'filesStaging',
+  TranslationKey
+> = {
+  sessions: 'storageAuditSchemaSessions',
+  sessionSummaries: 'storageAuditSchemaSummaries',
+  files: 'storageAuditSchemaFiles',
+  sessionsStaging: 'storageAuditSchemaStagingSessions',
+  filesStaging: 'storageAuditSchemaStagingFiles',
+}
+
+/** 本地存储体检与修复（2.7.59）：逐表列出格式 / 记录数 / 占用，检出孤儿与遗留并可一键修复 */
+const StorageAuditSection = ({ disabled }: { disabled: boolean }) => {
+  const t = useTranslate()
+  const [audit, setAudit] = useState<StorageAudit | null>(null)
+  const [busy, setBusy] = useState<'' | 'audit' | 'repair'>('')
+  const [status, setStatus] = useState<Status>(null)
+
+  const runAudit = async () => {
+    if (busy) {
+      return
+    }
+    setBusy('audit')
+    setStatus(null)
+    try {
+      setAudit(await auditStorage())
+    } catch {
+      setStatus({ key: 'storageAuditFailed', error: true })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const runRepair = async () => {
+    if (!audit || busy) {
+      return
+    }
+    setBusy('repair')
+    try {
+      const result = await repairStorage(audit)
+      setAudit(await auditStorage())
+      setStatus({
+        key: 'storageRepairDone',
+        params: {
+          files: result.removedFiles,
+          summaries: result.removedSummaries,
+          rebuilt: result.rebuiltSummaries,
+          staging: result.clearedStaging,
+        },
+      })
+    } catch {
+      setStatus({ key: 'storageRepairFailed', error: true })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const issueCount = audit
+    ? audit.orphanFileIds.length +
+      audit.orphanSummaryIds.length +
+      audit.missingSummaryIds.length +
+      audit.stagingLeftover
+    : 0
+
+  return (
+    <>
+      <div className={styles.groupTitle}>{t('storageAuditTitle')}</div>
+      <SettingCell
+        label={t('storageAuditLabel')}
+        description={t('storageAuditDescription')}
+        status={status}
+        action={
+          <Button
+            variant="outlined"
+            size="m"
+            className={styles.cellButton}
+            disabled={disabled || busy !== ''}
+            onClick={() => void runAudit()}
+          >
+            {busy === 'audit' ? t('storageAuditBusy') : t('storageAuditRun')}
+          </Button>
+        }
+      />
+      {audit ? (
+        <div className={styles.auditCard} data-storage-audit>
+          <table className={styles.auditTable}>
+            <thead>
+              <tr>
+                <th>{t('storageAuditColStore')}</th>
+                <th className={styles.auditNum}>{t('storageAuditColCount')}</th>
+                <th className={styles.auditNum}>{t('storageAuditColSize')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {audit.stores.map((store) => (
+                <tr key={store.name}>
+                  <td>
+                    <div className={styles.auditStoreName}>{store.name}</div>
+                    <div className={styles.auditSchema}>{t(STORE_SCHEMA_KEYS[store.name])}</div>
+                  </td>
+                  <td className={styles.auditNum}>{store.count}</td>
+                  <td className={styles.auditNum}>{formatBytes(store.bytes)}</td>
+                </tr>
+              ))}
+              <tr className={styles.auditTotal}>
+                <td>{t('storageAuditTotal')}</td>
+                <td className={styles.auditNum}>
+                  {audit.stores.reduce((sum, store) => sum + store.count, 0)}
+                </td>
+                <td className={styles.auditNum}>{formatBytes(audit.totalBytes)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div className={styles.auditIssues} data-storage-issues>
+            <div>
+              {t('storageAuditOrphanFiles', { count: audit.orphanFileIds.length })}
+              {audit.invalidSessionIds.length
+                ? t('storageAuditInvalidSessions', { count: audit.invalidSessionIds.length })
+                : ''}
+            </div>
+            <div>{t('storageAuditOrphanSummaries', { count: audit.orphanSummaryIds.length })}</div>
+            <div>{t('storageAuditMissingSummaries', { count: audit.missingSummaryIds.length })}</div>
+            <div>{t('storageAuditStaging', { count: audit.stagingLeftover })}</div>
+          </div>
+          <div className={styles.connectorActions}>
+            <Button
+              variant={issueCount > 0 ? 'primary' : 'outlined'}
+              size="m"
+              className={styles.cellButton}
+              disabled={disabled || busy !== '' || issueCount === 0}
+              onClick={() => void runRepair()}
+            >
+              {busy === 'repair' ? t('storageRepairBusy') : t('storageRepairRun')}
+            </Button>
+          </div>
+          {issueCount === 0 ? (
+            <p className={styles.providerHint}>{t('storageAuditHealthy')}</p>
+          ) : null}
+        </div>
+      ) : null}
     </>
   )
 }

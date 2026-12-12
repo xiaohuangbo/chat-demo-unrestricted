@@ -496,3 +496,146 @@ export const reportStorageError = (action: string) => (error: unknown) => {
   // eslint-disable-next-line no-console
   console.error(`[storage] ${action} failed`, error)
 }
+
+/** 本地存储体检（2.7.59）：逐表统计格式 / 记录数 / 占用，并列出可修复的异常 */
+export type StoreAudit = {
+  /** 存储名，同时是 i18n schema 键的映射源 */
+  name: 'sessions' | 'sessionSummaries' | 'files' | 'sessionsStaging' | 'filesStaging'
+  count: number
+  bytes: number
+}
+
+export type StorageAudit = {
+  stores: StoreAudit[]
+  totalBytes: number
+  /** files 里未被任何会话引用的孤儿原件 id */
+  orphanFileIds: string[]
+  /** sessionSummaries 里没有对应 session 的孤儿摘要 id */
+  orphanSummaryIds: string[]
+  /** sessions 里缺少对应摘要的会话 id（列表页看不到，但详情在） */
+  missingSummaryIds: string[]
+  /** normalizeStoredSession 判为损坏、读取时会被丢弃的会话 id */
+  invalidSessionIds: string[]
+  /** 上次中断导入遗留的暂存条数 */
+  stagingLeftover: number
+}
+
+const jsonBytes = (value: unknown): number => {
+  try {
+    return new Blob([JSON.stringify(value)]).size
+  } catch {
+    return 0
+  }
+}
+
+/** 只读体检：不改任何数据 */
+export const auditStorage = async (): Promise<StorageAudit> => {
+  const database = await getDB()
+  const [sessions, summaries, files, stagingSessions, stagingFiles] = await Promise.all([
+    database.getAll('sessions'),
+    database.getAll('sessionSummaries'),
+    database.getAll('files'),
+    database.getAll('sessionsStaging'),
+    database.getAll('filesStaging'),
+  ])
+  const sessionIds = new Set(sessions.map((session) => session.id))
+  const summaryIds = new Set(summaries.map((summary) => summary.id))
+  // 被引用原件 = 所有会话（含暂存）用户消息里的 file.id 并集
+  const referenced = new Set<string>()
+  for (const session of [...sessions, ...stagingSessions]) {
+    for (const message of session.messages ?? []) {
+      if (message.role === 'user') {
+        for (const file of message.files ?? []) {
+          referenced.add(file.id)
+        }
+      }
+    }
+  }
+  for (const summary of summaries) {
+    for (const fileId of summary.fileIds ?? []) {
+      referenced.add(fileId)
+    }
+  }
+  const orphanFileIds = files.map((file) => file.id).filter((id) => !referenced.has(id))
+  const orphanSummaryIds = summaries.map((s) => s.id).filter((id) => !sessionIds.has(id))
+  const missingSummaryIds = sessions.map((s) => s.id).filter((id) => !summaryIds.has(id))
+  const invalidSessionIds: string[] = []
+  for (const session of sessions) {
+    if (!normalizeStoredSession(session)) {
+      invalidSessionIds.push(session.id)
+    }
+  }
+  const stores: StoreAudit[] = [
+    { name: 'sessions', count: sessions.length, bytes: sessions.reduce((sum, s) => sum + jsonBytes(s), 0) },
+    { name: 'sessionSummaries', count: summaries.length, bytes: summaries.reduce((sum, s) => sum + jsonBytes(s), 0) },
+    { name: 'files', count: files.length, bytes: files.reduce((sum, f) => sum + (f.blob?.size ?? 0), 0) },
+    { name: 'sessionsStaging', count: stagingSessions.length, bytes: stagingSessions.reduce((sum, s) => sum + jsonBytes(s), 0) },
+    { name: 'filesStaging', count: stagingFiles.length, bytes: stagingFiles.reduce((sum, f) => sum + (f.blob?.size ?? 0), 0) },
+  ]
+  return {
+    stores,
+    totalBytes: stores.reduce((sum, store) => sum + store.bytes, 0),
+    orphanFileIds,
+    orphanSummaryIds,
+    missingSummaryIds,
+    invalidSessionIds,
+    stagingLeftover: stagingSessions.length + stagingFiles.length,
+  }
+}
+
+export type StorageRepairResult = {
+  removedFiles: number
+  removedSummaries: number
+  rebuiltSummaries: number
+  clearedStaging: number
+}
+
+/** 按体检结果修复：删孤儿原件与孤儿摘要、为缺摘要的会话重建摘要、清空遗留暂存；损坏会话只报告不删（保守） */
+export const repairStorage = async (audit: StorageAudit): Promise<StorageRepairResult> => {
+  const database = await getDB()
+  const result: StorageRepairResult = {
+    removedFiles: 0,
+    removedSummaries: 0,
+    rebuiltSummaries: 0,
+    clearedStaging: 0,
+  }
+  if (audit.orphanFileIds.length) {
+    const tx = database.transaction('files', 'readwrite')
+    try {
+      for (const id of audit.orphanFileIds) {
+        await tx.objectStore('files').delete(id)
+        result.removedFiles += 1
+      }
+      await tx.done
+    } catch (error) {
+      abortTransaction(tx)
+      throw error
+    }
+  }
+  if (audit.orphanSummaryIds.length || audit.missingSummaryIds.length) {
+    const tx = database.transaction(['sessions', 'sessionSummaries'], 'readwrite')
+    try {
+      const summaryStore = tx.objectStore('sessionSummaries')
+      for (const id of audit.orphanSummaryIds) {
+        await summaryStore.delete(id)
+        result.removedSummaries += 1
+      }
+      for (const id of audit.missingSummaryIds) {
+        const session = await tx.objectStore('sessions').get(id)
+        if (session) {
+          await summaryStore.put(storedSummary(session))
+          result.rebuiltSummaries += 1
+        }
+      }
+      await tx.done
+    } catch (error) {
+      abortTransaction(tx)
+      throw error
+    }
+  }
+  if (audit.stagingLeftover) {
+    await clearStaging()
+    result.clearedStaging = audit.stagingLeftover
+  }
+  return result
+}

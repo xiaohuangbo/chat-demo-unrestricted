@@ -32,6 +32,8 @@ export type SharedTurn = {
   k?: SharedTool[]
   /** 用户提问附带的图片（仅 r='u'；开关关闭或无图时省略） */
   i?: SharedImage[]
+  /** 用户提问附带的文件名列表（2.7.59；开关开启时随图片一起带上，只有名字没有内容） */
+  f?: string[]
 }
 
 /**
@@ -77,6 +79,9 @@ export const SHARE_MAX_TOOLS_PER_TURN = 12
 export const SHARE_MAX_IMAGES_PER_TURN = 4
 /** 单张图片 data URL 字符上限，超过则丢弃该图（导出端已压缩到远小于此） */
 export const SHARE_MAX_IMAGE_CHARS = 900_000
+/** 单段附件文件名个数与长度上限（2.7.59） */
+export const SHARE_MAX_FILES_PER_TURN = 8
+export const SHARE_MAX_FILE_NAME_CHARS = 120
 /** 工具参数摘要 / 结果摘录字符上限 */
 export const SHARE_MAX_TOOL_DETAIL_CHARS = 160
 export const SHARE_MAX_TOOL_RESULT_CHARS = 600
@@ -183,6 +188,16 @@ const normalizeTurn = (value: unknown): SharedTurn | null => {
     }
     if (images.length > 0) {
       base.i = images
+    }
+  }
+  // 文件名（2.7.59）：随图片开关一起带上，只有名字
+  if (Array.isArray(turn.f)) {
+    const names = turn.f
+      .filter((name): name is string => typeof name === 'string' && name.trim() !== '')
+      .map((name) => name.trim().slice(0, SHARE_MAX_FILE_NAME_CHARS))
+      .slice(0, SHARE_MAX_FILES_PER_TURN)
+    if (names.length > 0) {
+      base.f = names
     }
   }
   if (turn.k === undefined || !Array.isArray(turn.k)) {
@@ -358,8 +373,20 @@ export const shareTurns = (
         continue
       }
       const images = imagesFor ? imagesFor(message) : []
+      // 开关开启时，附件文件名（含非图片文档）随轮次一起带出——只有名字没有内容
+      const names = imagesFor
+        ? message.files
+            .map((file) => file.name.trim())
+            .filter(Boolean)
+            .slice(0, SHARE_MAX_FILES_PER_TURN)
+        : []
       if (message.content !== '' || images.length > 0) {
-        turns.push({ r: 'u', x: message.content, ...(images.length > 0 ? { i: images } : {}) })
+        turns.push({
+          r: 'u',
+          x: message.content,
+          ...(images.length > 0 ? { i: images } : {}),
+          ...(names.length > 0 ? { f: names } : {}),
+        })
       }
       continue
     }

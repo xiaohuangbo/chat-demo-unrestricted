@@ -67,18 +67,20 @@ export const ReplyArea = memo(function ReplyArea({
 }) {
   useTranslate()
   const autoCollapse = useSettings((state) => state.thinkingAutoCollapse)
+  // 2.7.59 移植 DeepChat「默认折叠思维链」：开启后思考过程全程默认收起（含生成中），点标题展开
+  const collapseThinking = useSettings((state) => state.collapseThinking)
   // 生成中先展开让人看到推理过程；生成结束后按「思考内容自动折叠」决定是否收起。
   // 手动点过标题后就不再抢用户的开关状态，只有下一轮生成开始时才恢复跟随设置。
   const touched = useRef(false)
-  const [open, setOpen] = useState(() => streaming || !autoCollapse)
+  const [open, setOpen] = useState(() => (collapseThinking ? false : streaming || !autoCollapse))
   useEffect(() => {
     if (streaming) {
       touched.current = false
     }
     if (!touched.current) {
-      setOpen(streaming || !autoCollapse)
+      setOpen(collapseThinking ? false : streaming || !autoCollapse)
     }
-  }, [streaming, autoCollapse])
+  }, [streaming, autoCollapse, collapseThinking])
   const titleActive = streaming && !hasResponse
   useTicker(titleActive, 1000)
   if (view.steps.length === 0 && !(message.thinking && streaming)) {
