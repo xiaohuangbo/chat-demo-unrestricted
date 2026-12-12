@@ -7,9 +7,8 @@
 <p align="center">
   <b>An open-source fork that rebuilds the official chat page from scratch</b><br>
   Jailbreak pipeline · three Linux VMs in the browser · tavern mode · two-way MCP · Telegram Mini App<br>
-  <sub>No backend, no accounts, no relays — your API key and chats live only in your browser.</sub>
-  
-  <b>Whoever has the authority to define the operational context of this conversation will define the behavioral boundaries of the model.</b><br>
+  <sub>No backend, no accounts, no relays — your API key and chats live only in your browser.</sub><br>
+  <sub>Whoever has the authority to define the operational context of this conversation will define the behavioral boundaries of the model.</sub>
 </p>
 
 <p align="center">
