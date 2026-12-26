@@ -33,6 +33,8 @@ declare const styles: {
   readonly "chipFailed": string;
   readonly "chipIcon": string;
   readonly "chipText": string;
+  readonly "imageChips": string;
+  readonly "imageChip": string;
 };
 export = styles;
 

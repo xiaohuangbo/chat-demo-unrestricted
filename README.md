@@ -91,7 +91,7 @@ KS_PASS=<keystore-pass> ./构建APK.sh   # signed Android APK
 ```
 
 Or just use the [live demo](https://chat-unrestricted.fur0.com/): paste a DeepSeek API key and go.
-Prebuilt APK: `deepseek-unrestricted-2.7.75.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (123.1 MiB, versionCode 345, SHA-256 `7c5c02541a97c5cd1cc98130628ff10121c2f40a64c7cccb55ebf85769f61565`; see [android/README.md](android/README.md)).
+Prebuilt APK: `deepseek-unrestricted-2.7.76.apk` in [Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) (123.1 MiB, versionCode 346, SHA-256 `e781ec9122108dd47cfccf1700fc71bfbaf3c0a50a7cc5d0c8ca49b18f043a4d`; see [android/README.md](android/README.md)).
 
 ## Docs
 
@@ -99,6 +99,7 @@ Prebuilt APK: `deepseek-unrestricted-2.7.75.apk` in [Releases](https://github.co
 
 ## Recent releases
 
+- **2.7.76** Image-search five-pack: DeepSeek Search API image search (text-to-image / image-to-image with url or base64 + region crop); AI-sent images on screen (thumbnails in image-search steps and source cards); poisoning gains an `image` field scope (replacement / block / whitelist / forced image_url); new MCP tool `chatdemo_image_search`; Beta “pure search engine” panel with Web / Images / Similar tabs and advanced count/ori_question/localization/need_content/region fields, bypassing the model — [§3.136](docs/en/03-changes.md#3136-image-search-search-api-adaptation-ai-sent-images-image-poisoning-mcp-image-search-2776) · [§3.137](docs/en/03-changes.md#3137-beta-pure-search-engine-panel-2776)
 - **2.7.75** Issue #26 world book editor trio: the entry Comment field switches to draft-state input (same fix as #18 — trailing spaces are no longer eaten); new entries default to “Insert at depth” so quick-adds stop nuking the prompt prefix cache; and a sort dropdown orders entries by name (Cyrillic/numeric aware), priority or enabled status — display-only, stored order untouched — [§3.135](docs/en/03-changes.md#3135-world-book-editor-trio-comment-draft-depth-default-entry-sorting-2775-issue-26)
 - **2.7.74** Issue #25: tavern tool-round answer dedup — when the model writes the full roleplay reply as a pre-tool draft and regenerates it after the tool result, the bubble now keeps only the final version (a draft is never trimmed into emptiness); `write_workspace_file` gains a `mode: "append"` for running-log notes without reading the whole file back — [§3.133](docs/en/03-changes.md#3133-tavern-tool-round-answer-deduplication-2774-issue-25) · [§3.134](docs/en/03-changes.md#3134-write_workspace_file-append-mode-2774-issue-25)
 - **2.7.72** Issue #24 follow-ups: the tavern store no longer swallows the Exclusive toggle or scan depth 0 on save, whole-word matching is Unicode-aware (Russian кот stops firing inside который; CJK behavior unchanged), and world books gain a per-book “User messages only” switch that breaks the lore feedback loop keeping depth notes stuck — [§3.132](docs/en/03-changes.md#3132-issue-24-follow-ups-store-normalizer-swallowing-config--unicode-whole-word--user-only-scanning-2772)

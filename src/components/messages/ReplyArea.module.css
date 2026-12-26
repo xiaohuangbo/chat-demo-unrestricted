@@ -314,3 +314,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 图搜步骤的结果缩略图行（2.7.76） */
+.imageChips {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-left: 2px;
+}
+
+.imageChip {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 6px;
+  background-color: var(--dsw-alias-markdown-citation);
+}

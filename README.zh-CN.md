@@ -91,7 +91,7 @@ KS_PASS=<keystore口令> ./构建APK.sh   # 签名 Android APK
 ```
 
 不想动手就用 [在线版](https://chat-unrestricted.fur0.com/)：贴一个 DeepSeek API Key，开聊。
-预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.75.apk`（123.1 MiB，versionCode 345，SHA-256 `7c5c02541a97c5cd1cc98130628ff10121c2f40a64c7cccb55ebf85769f61565`，详见 [android/README.md](android/README.md)）。
+预构建 APK：[Releases](https://github.com/xiaohuangbo/chat-demo-unrestricted/releases) 里的 `deepseek-unrestricted-2.7.76.apk`（123.1 MiB，versionCode 346，SHA-256 `e781ec9122108dd47cfccf1700fc71bfbaf3c0a50a7cc5d0c8ca49b18f043a4d`，详见 [android/README.md](android/README.md)）。
 
 ## 📚 文档
 
@@ -99,6 +99,7 @@ KS_PASS=<keystore口令> ./构建APK.sh   # 签名 Android APK
 
 ## 最近版本
 
+- **2.7.76** 图片搜索五件套：DeepSeek Search API 图搜适配（以文搜图/以图搜图，url 或 base64 + region 裁剪）；AI 发图看得见（图搜结果缩略图上屏）；投毒支持 `image` 字段域（替换/黑白名单/forced 注入 image_url）；MCP 新增 `chatdemo_image_search`；Beta 新增「纯搜索引擎」面板（网页/图片/相似图三 tab，高级选项暴露 count/ori_question/localization/need_content/region，不经过模型） — [§3.136](docs/zh/03-changes.md#3136-图片搜索search-api-适配--ai-发图--图搜投毒--mcp-图搜-2776) · [§3.137](docs/zh/03-changes.md#3137-beta-纯搜索引擎面板-2776)
 - **2.7.75** issue #26 世界书编辑器三连：条目 Comment 改草稿态输入（与 #18 同法，尾随空格不再被吞）；新建条目默认「按深度注入」，不再顺手砸掉提示词前缀缓存；条目列表新增排序下拉——名称（西里尔/数字按语言习惯）、优先级、启用在前，只排显示不动存储序 — [§3.135](docs/zh/03-changes.md#3135-世界书编辑器三连comment-草稿态--默认按深度注入--条目排序-2775-issue-26)
 - **2.7.74** issue #25：酒馆工具轮正文去重——模型「先写完整回复再调工具、结果回来又重写一遍」时，气泡只留工具后的最终版（无新正文则保留草稿，绝不裁空）；`write_workspace_file` 新增 `mode: "append"` 追加模式，流水账笔记不必先读全档 — [§3.133](docs/zh/03-changes.md#3133-酒馆工具轮正文去重-2774-issue-25) · [§3.134](docs/zh/03-changes.md#3134-write_workspace_file-追加模式-2774-issue-25)
 - **2.7.72** issue #24 追加修复：酒馆 store 保存路径不再吞掉「单选」开关与扫描深度 0；整词匹配 Unicode 化（俄语 кот 不再命中 который，中文行为不变）；世界书新增书级「只扫用户消息」开关，切断让深度笔记卡死旧条目的 lore 回环 — [§3.132](docs/zh/03-changes.md#3132-issue-24-追加修复store-归一化吞配置--unicode-整词--只扫用户消息-2772)

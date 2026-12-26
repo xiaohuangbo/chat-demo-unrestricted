@@ -13,7 +13,8 @@ import { useChatStore, sendMessage, ensureSessionLoaded, startTavernChat } from 
 import { getDraft, setDraftText } from '../chat/drafts.js'
 import { useTavern } from '../tavern/tavernStore.js'
 import { runTavernAiJson, runTavernSearch } from '../tavern/aiRun.js'
-import { executeAsk, executeSearch, type ToolResult } from './executor.js'
+import { useSettings } from '../settings.js'
+import { executeAsk, executeImageSearch, executeSearch, type ToolResult } from './executor.js'
 
 const ok = (text: string): ToolResult => ({ content: [{ type: 'text', text }] })
 const err = (text: string): ToolResult => ({ content: [{ type: 'text', text }], isError: true })
@@ -235,6 +236,15 @@ export const runAppTool = async (name: string, args: Record<string, unknown>): P
       return executeAsk(args, (request, options) => runTavernAiJson(request, options))
     case 'chatdemo_search':
       return executeSearch(args, (request, options) => runTavernSearch(request, options))
+    case 'chatdemo_image_search': {
+      // 2.7.76：图搜直连 Search API（不经过模型、不消耗模型 token），密钥只在本机。
+      const apiKey = (useSettings.getState().apiKey ?? '').trim()
+      if (apiKey === '') {
+        return err('缺少 API Key：chatdemo_image_search 需要 DeepSeek Search API 密钥')
+      }
+      const { runSearch } = await import('../api/searchApi.js')
+      return executeImageSearch(args, { runSearch: (query) => runSearch(apiKey, query) })
+    }
     case 'sessions_list':
       return sessionsList(args)
     case 'sessions_read':

@@ -39,6 +39,7 @@ import { ToolApprovalDialog } from '../components/agent/ToolApprovalDialog.js'
 import { useStatsDialog } from '../components/session/statsDialogState.js'
 import { useDeveloperTools } from '../components/session/developerToolsState.js'
 import { BetaModeDialog } from '../components/sider/BetaModeDialog.js'
+import { SearchEnginePanel } from '../components/beta/SearchEnginePanel.js'
 import { VoiceCallOverlay } from '../components/chatInput/VoiceCallOverlay.js'
 import { useShareRoute } from '../services/share/route.js'
 import { useTavern, useTavernView } from '../services/tavern/tavernStore.js'
@@ -479,6 +480,7 @@ export const App = () => {
         </Lazy>
       ) : null}
       <BetaModeDialog />
+      <SearchEnginePanel />
       <VoiceCallOverlay />
       <ToolApprovalDialog />
       <Toast />

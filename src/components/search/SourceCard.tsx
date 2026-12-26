@@ -1,6 +1,8 @@
 import clsx from 'clsx'
 import type { Source } from '../../services/chat/view.js'
 import { formatDate } from '../../utils/format.js'
+import { FallbackImage } from './FallbackImage.js'
+import { IconLinkOutline14 } from '../base/icons.js'
 import { SiteLogo } from './SiteLogo.js'
 import styles from './SourceCard.module.css'
 
@@ -8,7 +10,8 @@ import styles from './SourceCard.module.css'
 const formatPublishedAt = (value: string | null) => (value ? (formatDate(value, '/') ?? value) : '')
 
 /**
- * 搜索结果卡片：站点图标与名称、日期、标题、摘要。
+ * 搜索结果卡片：站点图标与名称、日期、标题、摘要；图搜结果（source.imageUrl，2.7.76）
+ * 额外挂一张方形缩略图，点击仍是打开来源页。
  * 元数据缺失时省略摘要，图标使用链接图标兜底。
  */
 export const SourceCard = ({ source, className }: { source: Source; className?: string }) => {
@@ -24,6 +27,18 @@ export const SourceCard = ({ source, className }: { source: Source; className?: 
         </div>
         <div className={styles.title}>{source.title}</div>
         {source.snippet ? <div className={styles.snippet}>{source.snippet}</div> : null}
+        {source.imageUrl ? (
+          <FallbackImage
+            key={source.imageUrl}
+            src={source.imageUrl}
+            fallback={<IconLinkOutline14 />}
+            className={styles.imageThumb}
+            imgClassName={styles.imageImg}
+            skeletonClassName={styles.imageSkeleton}
+            fallbackClassName={styles.imageSkeleton}
+            style={undefined}
+          />
+        ) : null}
       </div>
     </a>
   )

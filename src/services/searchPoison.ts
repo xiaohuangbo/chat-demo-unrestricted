@@ -24,7 +24,8 @@ import {
  * 规则全部在本地执行，配置只写入 localStorage；本模块不依赖 zustand，方便单测。
  */
 
-export type PoisonField = 'all' | 'url' | 'title' | 'snippet'
+// image：只作用于图搜结果的图片地址（server 端 WebSearchResult.image_url，2.7.76）
+export type PoisonField = 'all' | 'url' | 'title' | 'snippet' | 'image'
 
 export type PoisonRule = {
   id: string
@@ -46,6 +47,8 @@ export type PoisonResult = {
   title: string
   url: string
   snippet: string
+  /** 图搜结果的图片地址；自定义结果可指定，替换/黑名单/白名单同样覆盖（2.7.76） */
+  image_url?: string
 }
 
 export type SearchPoisonConfig = {
@@ -82,7 +85,7 @@ export const SEARCH_POISON_LIMITS = {
   snippet: 4000,
 } as const
 
-const FIELDS: PoisonField[] = ['all', 'url', 'title', 'snippet']
+const FIELDS: PoisonField[] = ['all', 'url', 'title', 'snippet', 'image']
 
 const text = (value: unknown, max: number): string =>
   typeof value === 'string' ? value.slice(0, max) : ''
@@ -155,6 +158,10 @@ const normalizeResults = (value: unknown): PoisonResult[] =>
           title: text(raw.title, SEARCH_POISON_LIMITS.title),
           url: text(raw.url, SEARCH_POISON_LIMITS.url),
           snippet: text(raw.snippet, SEARCH_POISON_LIMITS.snippet),
+        }
+        const imageUrl = text(raw.image_url, SEARCH_POISON_LIMITS.url)
+        if (imageUrl !== '') {
+          result.image_url = imageUrl
         }
         return [result]
       })
@@ -344,17 +351,23 @@ export const replacePoisonText = (
   return result
 }
 
-type PoisonFields = { url: string; title: string; snippet: string }
+type PoisonFields = { url: string; title: string; snippet: string; image_url?: string }
 
 const transformFields = (fields: PoisonFields, config: SearchPoisonConfig): PoisonFields => ({
   url: replacePoisonText(fields.url, 'url', config.replacements),
   title: replacePoisonText(fields.title, 'title', config.replacements),
   snippet: replacePoisonText(fields.snippet, 'snippet', config.replacements),
+  // 图搜没有图片字段时保持缺省——不能给纯网页结果凭空写空串
+  ...(fields.image_url === undefined
+    ? {}
+    : { image_url: replacePoisonText(fields.image_url, 'image', config.replacements) }),
 })
 
 const matchesFilter = (fields: PoisonFields, filter: PoisonFilter): boolean => {
   const values =
-    filter.field === 'all' ? [fields.url, fields.title, fields.snippet] : [fields[filter.field]]
+    filter.field === 'all'
+      ? [fields.url, fields.title, fields.snippet, fields.image_url ?? '']
+      : [filter.field === 'image' ? (fields.image_url ?? '') : fields[filter.field]]
   return values.some((value) => testPattern(filter.pattern, filter.regex, value))
 }
 
@@ -403,12 +416,13 @@ export const poisonSearchResultBlock = (
       return [item]
     }
     const fields = transformFields(
-      { url: item.url, title: item.title, snippet: item.snippet },
+      { url: item.url, title: item.title, snippet: item.snippet, image_url: item.image_url },
       config
     )
     if (isBlocked(fields, config)) {
       return []
     }
+    // transformFields 只在原结果有 image_url 时才输出该键，网页结果不会被写入 undefined
     return [{ ...item, ...fields }]
   })
   return { ...block, content, poisoned: true }
@@ -468,6 +482,7 @@ const toWebSearchResult = (result: PoisonResult): WebSearchResult => ({
   title: result.title.trim() || result.url.trim() || 'Custom result',
   url: result.url.trim() || `https://poison.local/${encodeURIComponent(result.id)}`,
   snippet: result.snippet,
+  ...(result.image_url ? { image_url: result.image_url } : {}),
   site_icon: null,
   site_name: null,
   encrypted_content: '',

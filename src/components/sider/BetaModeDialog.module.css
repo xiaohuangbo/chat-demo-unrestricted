@@ -74,3 +74,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 第三项（纯搜索引擎）横跨整行，弹窗保持双列不塌 */
+.optionWide {
+  grid-column: 1 / -1;
+}

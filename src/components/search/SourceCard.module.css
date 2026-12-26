@@ -64,3 +64,35 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* 图搜结果缩略图（2.7.76）：原站图防盗链常挂，交给 FallbackImage 三态 */
+.imageThumb {
+  align-self: flex-start;
+  max-width: 168px;
+  height: 96px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: var(--dsw-alias-markdown-citation);
+}
+
+.imageImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageSkeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--dsw-alias-label-tertiary);
+  background-color: var(--dsw-alias-markdown-citation);
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}

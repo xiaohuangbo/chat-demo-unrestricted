@@ -260,10 +260,24 @@ const SearchRow = ({
               : 'messageSearchResults',
           { count }
         )
+    // 图搜步骤（2.7.76）：站点图标后再挂最多 3 张结果缩略图，AI「发图」一眼可见
+    const imageChips = isImageSearchKind(step.kind)
+      ? step.results
+          .map((source) => source.imageUrl)
+          .filter((url): url is string => Boolean(url))
+          .slice(0, 3)
+      : []
     body = (
       <>
         <span className={styles.summary}>{text}</span>
         <SiteThumbnails sources={step.results} />
+        {imageChips.length > 0 ? (
+          <span className={styles.imageChips} aria-hidden="true">
+            {imageChips.map((url) => (
+              <img key={url} className={styles.imageChip} src={url} alt="" loading="lazy" />
+            ))}
+          </span>
+        ) : null}
       </>
     )
   }

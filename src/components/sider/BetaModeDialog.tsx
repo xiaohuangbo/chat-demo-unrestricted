@@ -1,9 +1,11 @@
+import clsx from 'clsx'
 import { useTranslate } from '../../i18n/index.js'
 import { newChat } from '../../services/chat/store.js'
 import { closeLab } from '../../services/lab/labStore.js'
-import { IconFlaskOutline16, IconSendOutline16 } from '../base/icons.js'
+import { IconFlaskOutline16, IconSearchOutline16, IconSendOutline16 } from '../base/icons.js'
 import { Modal } from '../base/Modal.js'
 import { closeBetaModeDialog, useBetaModeDialog } from './betaModeState.js'
+import { openSearchEngine } from '../beta/searchEngineState.js'
 import { closeMobileSider } from './mobileSiderState.js'
 import styles from './BetaModeDialog.module.css'
 
@@ -41,6 +43,22 @@ export const BetaModeDialog = () => {
             </span>
             <span className={styles.optionTitle}>{t('betaOptionFimTitle')}</span>
             <span className={styles.optionDesc}>{t('betaOptionFimDesc')}</span>
+          </button>
+          <button
+            type="button"
+            className={clsx(styles.option, styles.optionWide)}
+            onClick={() => {
+              closeBetaModeDialog()
+              closeLab()
+              closeMobileSider()
+              openSearchEngine()
+            }}
+          >
+            <span className={styles.optionIcon}>
+              <IconSearchOutline16 />
+            </span>
+            <span className={styles.optionTitle}>{t('betaOptionSearchTitle')}</span>
+            <span className={styles.optionDesc}>{t('betaOptionSearchDesc')}</span>
           </button>
         </div>
         <p className={styles.hint}>{t('betaSessionHint')}</p>

@@ -2325,6 +2325,24 @@ Android: `deepseek-unrestricted-2.7.62.apk` · versionCode 332 · 115.6 MiB · S
 - **书内条目排序**：`worldbook.ts` 新增纯函数 `sortLoreEntries(entries, mode)`（`none|name|priority|enabled`）：name 用 `localeCompare(undefined, { numeric: true, sensitivity: 'base' })`——西里尔按自身字母表（кот 在 который 前）、é 不甩到 Z 后、条目2 排在条目10 前，comment 空时回退主关键词（与列表标题取法一致）；priority 按 `order` 升序；enabled 启用在前（组内稳定保序）。BookEditor 头部加排序下拉（三语 `tavernBookSort*` 六键），列表渲染换成 `sortedEntries`；**只排显示**——`book.entries` 存储数组与按 id 的 patch/delete 回写完全不动，新建条目永远追加在真实数组末尾。
 - **验证**：`tests/release-75.test.mjs` 9 项——西里尔/数字感知/大小写不敏感、comment 空回退、priority/enabled 稳定、none 返回副本不伤源、freshEntry 默认源码断言、Comment 草稿接线断言、显示排序与按 id 回写断言、三语键、ST position 导入映射不回归。
 
+## 3.136 图片搜索：Search API 适配 / AI 发图 / 图搜投毒 / MCP 图搜 (2.7.76)
+
+- **Search API 客户端封装（`searchApi.ts`）**：直连 `POST /v1/tools/search`——三种 `type`（`text` / `text_to_image` / `image_to_image`），query 操作符（`site:` / `-site:` / `"精确短语"` / `lang:` / `after:` / `before:`）原样透传；`count` 钳 1–50；`ori_question` / `localization` / `need_content` 按文档语义下发（null 视为未提供）；`image` 走 `url` 或纯 `base64` 恰一（自动剥 `data:` 前缀、URL-safe 归一），可带相对坐标 `region` 裁剪（0≤x_min<x_max≤1、0≤y_min<y_max≤1）；`text_to_image` 带图直接拒。文档硬限制在本地先挡一遍，错误以 `SearchApiError` 抛出：Content Exists Risk、402 余额不足、429 QPS、408/5xx 标 `retryable`。`parseSearchResponse` 宽容解析（坏行跳过），图片搜索 `content` 的图文交织分段完整保留。
+- **AI 发图**：服务端智能搜索的 `image_search` / `deep_image_search` 结果把原站图地址（`image_url`）带进 `Source`（view 层）；图搜步骤行在站点图标后挂最多 3 张缩略图；搜索结果面板的来源卡片带 96px 高缩略图（`FallbackImage` 三态兜底：骨架 → 图片 → 链接图标），网页结果不受影响（无 `image_url` 不写空串）。
+- **图搜投毒**：`PoisonField` 新增 `image` 域——替换规则可改 `image_url`，黑名单按图片地址整条移除，白名单与 `all` 域均覆盖图片地址；`forced` 自定义结果可带 `image_url` 注入搜索块（`toWebSearchResult` 透传）。投毒设置 UI 字段下拉新增「图片地址（图搜）」、自定义结果多一行图片地址输入。
+- **MCP `chatdemo_image_search`**：浏览器执行器（`executor.ts` `executeImageSearch` + `appTools.ts` 分发）直连 Search API：参数 `query` / `image_url` / `image_base64` / `region` / `type` / `count` / `ori_question` / `localization` / `need_content`；有图默认 `image_to_image`、无图默认 `text_to_image`（可显式覆盖）；输出图+文 markdown（图片临时直链 + 缩略图 + 来源页 + 摘要），失败回 `isError`。密钥只在浏览器本地，不消耗模型 token。注：云端 DO 侧工具清单在部署站，需同步声明该工具名（浏览器侧分发已就绪）。
+- **验证**：`tests/release-76.test.mjs` 16 项——请求体校验/归一、响应解析、错误映射、投毒 image 域三路径、view imageUrl 透传、MCP 输出与错误、Beta 弹窗/面板接线源码断言、三语键。
+
+## 3.137 Beta 纯搜索引擎面板 (2.7.76)
+
+- **入口**：侧栏 Beta 弹窗第三项（`IconSearchOutline16` 放大镜，与界面其它搜索图标同款，`optionWide` 横跨整行），点击 `openSearchEngine()` 打开全屏搜索面板（`App.tsx` 根挂载），不走会话、不碰模型。
+- **三 tab**：网页（`text`）/ 图片（`text_to_image`）/ 相似图（`image_to_image`）；搜索框回车或按钮触发，支持原生操作符透传；相似图支持图片 URL 或本地上传（`FileReader` → 纯 base64，带预览与清除 chip；只收 JPEG/PNG/GIF/WebP），`region` 四输入相对坐标带合法性校验。
+- **高级选项**（折叠）：`count`（1–50）、`ori_question`、`localization`、`need_content` 开关、`region`——与 Search API 字段一一对应，占位提示给中文解释。
+- **结果呈现**：网页结果按搜索引擎样式（站点图标/站点名/日期/「优质」分数徽章 `rerank_score ≥ 1.5`/「权威」徽章 `authority ≥ 3`/蓝色标题/绿色 URL/摘要，长摘要与 `content` 折叠）；图片结果网格卡片（缩略图三态兜底、标题、来源页、摘要、点击打开原图直链）。未配 Key 时给提示（设置 → 模型 填 Key）；错误信息直接展示（可重试附提示）；最近搜索历史 12 条落 localStorage，可一键复搜或清空。
+- **验证**：release-76 测试覆盖 UI 接线与三语键；构建后人工冒烟。
+
+Android: `deepseek-unrestricted-2.7.76.apk` · versionCode 346 · 123.1 MiB · SHA-256 `e781ec9122108dd47cfccf1700fc71bfbaf3c0a50a7cc5d0c8ca49b18f043a4d`
+
 Android: `deepseek-unrestricted-2.7.75.apk` · versionCode 345 · 123.1 MiB · SHA-256 `7c5c02541a97c5cd1cc98130628ff10121c2f40a64c7cccb55ebf85769f61565`
 
 Android: `deepseek-unrestricted-2.7.74.apk` · versionCode 344 · 123.1 MiB · SHA-256 `aee11ffe705f6bf8d2f68112493b5beb5bfa3ff037f3d050792a0b4a1571ea3e`

@@ -7,6 +7,7 @@
  * executeAsk/executeSearch 留在此处作纯函数（appTools 复用），WS 处理器只转发。
  */
 import { jailbreakSystemPrompt } from '../unrestricted/prompts.js'
+import type { SearchQuery, SearchResponse } from '../api/searchApi.js'
 import { bridgeSocketUrl, getBridgeConfig, setBridgeStatus, useMcpBridge } from './store.js'
 
 const HEARTBEAT_MS = 25_000
@@ -52,6 +53,98 @@ export const executeSearch = async (
     ? `\n\n来源：\n${sources.map((s) => `- ${s.title || s.url} — ${s.url}`).join('\n')}`
     : '\n\n（本次未返回来源链接）'
   return { content: [{ type: 'text', text: `${answer}${sourcesBlock}` }] }
+}
+
+/**
+ * 组装 chatdemo_image_search 的本地执行（2.7.76）：直连 DeepSeek Search API 的
+ * 图片搜索（text_to_image 以文搜图 / image_to_image 以图搜图，image 支持 url 或
+ * 纯 base64，可带相对坐标 region 裁剪），返回图+文 markdown 给远端 MCP 客户端。
+ * 与 chatdemo_search（经模型服务端联网搜索）不同：这条不消耗模型 token，按 Search API
+ * 计费口径走成功次数；图片临时直链约 7 天有效、免鉴权，可直接进 <img>。
+ * runSearch 依赖注入给单测与 appTools 共用（apiKey 只在调用方本地，不出浏览器）。
+ */
+export const executeImageSearch = async (
+  args: Record<string, unknown>,
+  deps: {
+    runSearch: (query: SearchQuery) => Promise<SearchResponse>
+  }
+): Promise<ToolResult> => {
+  const type = String(args.type ?? '').trim()
+  const imageUrl = String(args.image_url ?? '').trim()
+  const imageBase64 = String(args.image_base64 ?? '').trim()
+  const hasImage = imageUrl !== '' || imageBase64 !== ''
+  let searchType: SearchQuery['type']
+  if (type === 'image_to_image' || type === 'text_to_image') {
+    searchType = type
+  } else if (hasImage) {
+    searchType = 'image_to_image'
+  } else {
+    searchType = 'text_to_image'
+  }
+  if (searchType === 'image_to_image' && !hasImage) {
+    return {
+      content: [{ type: 'text', text: 'image_to_image 需要 image_url 或 image_base64 之一' }],
+      isError: true,
+    }
+  }
+  const query = String(args.query ?? '').trim()
+  if (searchType === 'text_to_image' && query === '') {
+    return { content: [{ type: 'text', text: 'query required' }], isError: true }
+  }
+  const regionRaw =
+    args.region && typeof args.region === 'object' && !Array.isArray(args.region)
+      ? (args.region as Record<string, unknown>)
+      : undefined
+  const region = regionRaw
+    ? {
+        x_min: typeof regionRaw.x_min === 'number' ? regionRaw.x_min : undefined,
+        y_min: typeof regionRaw.y_min === 'number' ? regionRaw.y_min : undefined,
+        x_max: typeof regionRaw.x_max === 'number' ? regionRaw.x_max : undefined,
+        y_max: typeof regionRaw.y_max === 'number' ? regionRaw.y_max : undefined,
+      }
+    : undefined
+  const count = typeof args.count === 'number' ? args.count : Number(args.count) || undefined
+  try {
+    const response = await deps.runSearch({
+      type: searchType,
+      query,
+      count,
+      ...(searchType === 'image_to_image'
+        ? { image: { ...(imageUrl ? { url: imageUrl } : {}), ...(imageBase64 ? { base64: imageBase64 } : {}), ...(region ? { region } : {}) } }
+        : {}),
+      ...(args.ori_question ? { ori_question: String(args.ori_question) } : {}),
+      ...(args.localization ? { localization: String(args.localization) } : {}),
+      need_content: args.need_content === true,
+    })
+    if (response.results.length === 0) {
+      return { content: [{ type: 'text', text: '没有找到图片结果' }] }
+    }
+    const lines = response.results.map((item, index) => {
+      const image = 'image' in item ? item.image : undefined
+      const direct = image?.url ?? image?.thumbnail_url ?? image?.originurl ?? ''
+      const thumb = image?.thumbnail_url && image.thumbnail_url !== direct ? image.thumbnail_url : ''
+      const rows = [
+        `${index + 1}. ${item.title || '(无标题)'}`,
+        direct ? `   图片: ${direct}` : '   图片: (临时直链不可用)',
+        thumb ? `   缩略图: ${thumb}` : '',
+        item.url ? `   来源页: ${item.url}` : '',
+        item.site_name ? `   站点: ${item.site_name}` : '',
+        item.snippet ? `   摘要: ${item.snippet.slice(0, 200)}` : '',
+      ].filter(Boolean)
+      return rows.join('\n')
+    })
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `图片搜索（${searchType}）返回 ${response.results.length} 条：\n\n${lines.join('\n\n')}\n\n注：图片直链为 DeepSeek 临时链接（约 7 天有效，免鉴权），过期后重新搜索。`,
+        },
+      ],
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return { content: [{ type: 'text', text: `图片搜索失败：${message}` }], isError: true }
+  }
 }
 
 /** 处理一帧来自 DO 的 tool 请求，交 runTool 执行并回传（纯函数，供单测注入 runTool/send） */

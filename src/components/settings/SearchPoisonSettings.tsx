@@ -35,6 +35,7 @@ export const SearchPoisonSettings = () => {
     { value: 'url', label: t('searchPoisonFieldUrl') },
     { value: 'title', label: t('searchPoisonFieldTitle') },
     { value: 'snippet', label: t('searchPoisonFieldSnippet') },
+    { value: 'image', label: t('searchPoisonFieldImage') },
   ]
 
   const addRule = () =>
@@ -361,6 +362,18 @@ export const SearchPoisonSettings = () => {
                     maxLength={2000}
                     spellCheck={false}
                     onBlur={(event) => updateResult(result.id, { url: event.target.value })}
+                  />
+                  <input
+                    className={styles.poisonInput}
+                    defaultValue={result.image_url ?? ''}
+                    placeholder={t('searchPoisonResultImage')}
+                    aria-label={t('searchPoisonResultImage')}
+                    maxLength={2000}
+                    spellCheck={false}
+                    onBlur={(event) => {
+                      const value = event.target.value.trim()
+                      updateResult(result.id, value === '' ? { image_url: undefined } : { image_url: value })
+                    }}
                   />
                   <textarea
                     className={clsx(styles.poisonTextarea, styles.poisonResultSnippet)}
